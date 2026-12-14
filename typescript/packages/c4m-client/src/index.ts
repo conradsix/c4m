@@ -81,7 +81,7 @@ export interface CreatePageResponse {
   id: string;
 }
 
-/** @example {"parentId":null,"slug":"about-us","blocks":[{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}],"seo":{"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true},"publish":true,"navigationMenuId":null} */
+/** @example {"parentId":null,"slug":"about-us","blocks":[{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}],"seo":{"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true},"publish":true,"navigationMenuId":null,"metadata":null} */
 export interface CreatePageRequest {
   /**
    * @format uuid
@@ -104,6 +104,11 @@ export interface CreatePageRequest {
    * @example null
    */
   navigationMenuId?: string | null;
+  /**
+   * The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.
+   * @example null
+   */
+  metadata?: Record<string, any>;
 }
 
 export interface CreatePageBlock {
@@ -181,6 +186,7 @@ export interface GetPageResponse {
   /** @format date-time */
   archivedAt?: string | null;
   references?: PageReferenceResponse[] | null;
+  metadata?: Record<string, any>;
 }
 
 export interface PageSeoResponse {
@@ -327,6 +333,7 @@ export interface ListPagesResponseItem {
   linksFromPages: number;
   /** @format int32 */
   linksFromMenus: number;
+  metadata: Record<string, any>;
 }
 
 export type ListPagesRequest = object;
@@ -448,6 +455,13 @@ export interface UpdatePageDetailsRequest {
   version: number;
   /** @format uuid */
   navigationMenuId?: string | null;
+}
+
+export interface UpdatePageMetadataRequest {
+  /** The page's new metadata, replacing all of the old. */
+  metadata: Record<string, any>;
+  /** The page's version token, from GetPageResponse.version or a ConflictResponse. */
+  version: number;
 }
 
 export interface NavigationSettingsResponse {
@@ -848,9 +862,16 @@ export class HttpClient<SecurityDataType = unknown> {
       r.data = null as unknown as T;
       r.error = null as unknown as E;
 
-      const data = !responseFormat
+      // C4M: a JSON error body is read even when the success response has none.
+      const bodyFormat: ResponseFormat | undefined =
+        responseFormat ||
+        (!response.ok &&
+        /\bjson\b/i.test(response.headers.get("Content-Type") ?? "")
+          ? "json"
+          : undefined);
+      const data = !bodyFormat
         ? r
-        : await response[responseFormat]()
+        : await response[bodyFormat]()
             .then((data) => {
               if (r.ok) {
                 r.data = data;
@@ -960,6 +981,8 @@ export class Api<
         publishedOnly?: boolean;
         /** @default 0 */
         status?: ListPagesStatus;
+        /** A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. {"source":{"system":"legacy-cms"}} lists the pages whose metadata has a source with that system. */
+        metadata?: string | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1186,7 +1209,7 @@ export class Api<
       data: PagePublicationRequest,
       params: RequestParams = {},
     ) =>
-      this.request<void, void>({
+      this.request<void, ErrorResponse | void>({
         path: `/pages/${id}/publish`,
         method: "POST",
         body: data,
@@ -1252,6 +1275,28 @@ export class Api<
     ) =>
       this.request<GetPageResponse, ErrorResponse | ConflictResponse>({
         path: `/pages/${id}/details`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token.
+     *
+     * @tags Pages
+     * @name UpdatePageMetadata
+     * @summary Replaces a page's metadata without creating a content version.
+     * @request PUT:/pages/{id}/metadata
+     */
+    updatePageMetadata: (
+      id: string,
+      data: UpdatePageMetadataRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetPageResponse, void | ErrorResponse | ConflictResponse>({
+        path: `/pages/${id}/metadata`,
         method: "PUT",
         body: data,
         type: ContentType.Json,

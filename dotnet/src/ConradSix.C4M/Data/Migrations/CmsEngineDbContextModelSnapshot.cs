@@ -372,6 +372,13 @@ namespace ConradSix.C4M.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_published");
 
+                    b.Property<string>("Metadata")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
                     b.Property<Guid?>("NavigationMenuId")
                         .HasColumnType("uuid")
                         .HasColumnName("navigation_menu_id");
@@ -407,6 +414,12 @@ namespace ConradSix.C4M.Data.Migrations
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_pages_created_at");
 
+                    b.HasIndex("Metadata")
+                        .HasDatabaseName("ix_pages_metadata");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Metadata"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Metadata"), new[] { "jsonb_path_ops" });
+
                     b.HasIndex("NavigationMenuId")
                         .HasDatabaseName("ix_pages_navigation_menu_id");
 
@@ -426,6 +439,8 @@ namespace ConradSix.C4M.Data.Migrations
                     b.ToTable("pages", "cms", t =>
                         {
                             t.HasCheckConstraint("ck_pages_archived_unpublished", "archived_at IS NULL OR NOT is_published");
+
+                            t.HasCheckConstraint("ck_pages_metadata_object", "jsonb_typeof(metadata) = 'object'");
                         });
                 });
 

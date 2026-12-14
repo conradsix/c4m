@@ -130,6 +130,10 @@ internal class UpdatePageRequestValidator : Validator<UpdatePageRequest>
         this.RuleForEach(r => r.NewBlocks)
             .SetValidator(new UpdatePageNewBlockValidator());
 
+        this.RuleFor(r => r.NewBlocks)
+            .UniqueInstanceIds(block => block.InstanceId)
+            .When(r => r.NewBlocks is not null);
+
         this.RuleForEach(r => r.ExistingBlocks)
             .SetValidator(new UpdatePageExistingBlockValidator());
 

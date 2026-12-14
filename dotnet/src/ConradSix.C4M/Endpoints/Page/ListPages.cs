@@ -1,7 +1,9 @@
 #pragma warning disable SA1402 // File may only contain a single type
 namespace ConradSix.C4M.Endpoints.Page;
 
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 using ConradSix.C4M;
@@ -27,6 +29,7 @@ internal class ListPages(IPageQueryService pageQueryService, ICmsPageReader read
             s.Description = "Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, and creation/update dates.";
             s.Response<ListPagesResponse>(StatusCodes.Status200OK, "Pages were successfully retrieved.");
             s.Response(StatusCodes.Status400BadRequest, "The request is invalid.");
+            s.RequestParam(r => r.Metadata, "A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. {\"source\":{\"system\":\"legacy-cms\"}} lists the pages whose metadata has a source with that system.");
         });
     }
 
@@ -105,6 +108,11 @@ internal class ListPagesRequestValidator : Validator<ListPagesRequest>
             .GreaterThan(r => r.UpdatedAfter)
             .WithMessage("UpdatedBefore must be after UpdatedAfter.")
             .When(r => r.UpdatedAfter.HasValue && r.UpdatedBefore.HasValue);
+
+        this.RuleFor(r => r.Metadata)
+            .Must(metadata => PageMetadataJson.IsObject(metadata!))
+            .WithMessage("The metadata filter must be a JSON object.")
+            .When(r => !string.IsNullOrEmpty(r.Metadata));
     }
 
     private static bool BeValidRegexWhenRegexType(ListPagesRequest request, string? filter)
@@ -141,7 +149,12 @@ public record ListPagesRequest(
     string? Search = null,
     Guid? ParentId = null,
     bool PublishedOnly = false,
-    ListPagesStatus Status = ListPagesStatus.NotArchived);
+    ListPagesStatus Status = ListPagesStatus.NotArchived)
+{
+    // A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. For example,
+    // {"source":{"system":"legacy-cms"}} lists the pages whose metadata has a source with that system.
+    public string? Metadata { get; init; }
+}
 
 public record ListPagesResponse(
     int Total,
@@ -162,7 +175,11 @@ public record ListPagesResponseItem(
     string? SeoTitle = null,
     DateTimeOffset? ArchivedAt = null,
     int LinksFromPages = 0,
-    int LinksFromMenus = 0);
+    int LinksFromMenus = 0)
+{
+    // The host's metadata for the page.
+    public IReadOnlyDictionary<string, JsonElement> Metadata { get; init; } = ReadOnlyDictionary<string, JsonElement>.Empty;
+}
 
 #pragma warning disable SA1201 // Elements should appear in the correct order
 public enum ListPagesSort

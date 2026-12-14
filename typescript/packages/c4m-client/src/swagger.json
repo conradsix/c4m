@@ -248,6 +248,15 @@
                 }
               ]
             }
+          },
+          {
+            "name": "metadata",
+            "in": "query",
+            "description": "A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. {\"source\":{\"system\":\"legacy-cms\"}} lists the pages whose metadata has a source with that system.",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            }
           }
         ],
         "responses": {
@@ -762,11 +771,21 @@
           "x-position": 1
         },
         "responses": {
-          "409": {
-            "description": ""
-          },
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": ""
           }
         }
       }
@@ -941,6 +960,74 @@
           },
           "409": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/{id}/metadata": {
+      "put": {
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Replaces a page's metadata without creating a content version.",
+        "description": "Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token.",
+        "operationId": "UpdatePageMetadata",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "UpdatePageMetadataRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePageMetadataRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "The metadata was replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The metadata isn't a JSON object of at most 8 KB."
+          },
+          "404": {
+            "description": "The page was not found or is archived.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The page has changed since the version given.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1744,7 +1831,8 @@
             "follow": true
           },
           "publish": true,
-          "navigationMenuId": null
+          "navigationMenuId": null,
+          "metadata": null
         },
         "additionalProperties": false,
         "required": [
@@ -1803,6 +1891,13 @@
             "format": "uuid",
             "nullable": true,
             "example": null
+          },
+          "metadata": {
+            "type": "object",
+            "description": "The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.",
+            "nullable": true,
+            "example": null,
+            "additionalProperties": {}
           }
         }
       },
@@ -1994,6 +2089,11 @@
             "items": {
               "$ref": "#/components/schemas/PageReferenceResponse"
             }
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {}
           }
         }
       },
@@ -2406,7 +2506,8 @@
           "updatedAt",
           "isPublished",
           "linksFromPages",
-          "linksFromMenus"
+          "linksFromMenus",
+          "metadata"
         ],
         "properties": {
           "pageId": {
@@ -2460,6 +2561,10 @@
           "linksFromMenus": {
             "type": "integer",
             "format": "int32"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {}
           }
         }
       },
@@ -2868,6 +2973,26 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          }
+        }
+      },
+      "UpdatePageMetadataRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metadata",
+          "version"
+        ],
+        "properties": {
+          "metadata": {
+            "type": "object",
+            "description": "The page's new metadata, replacing all of the old.",
+            "nullable": false,
+            "additionalProperties": {}
+          },
+          "version": {
+            "type": "integer",
+            "description": "The page's version token, from GetPageResponse.version or a ConflictResponse."
           }
         }
       },

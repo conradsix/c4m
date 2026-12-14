@@ -8,4 +8,6 @@ dotnet_dir="$(cd -- "$package_dir/../../../dotnet" && pwd)"
 
 (cd "$dotnet_dir" && dotnet run --project samples/ConradSix.C4M.SampleHost -- --export-swagger-docs true > /dev/null)
 cp "$dotnet_dir/samples/ConradSix.C4M.SampleHost/obj/openapi/c4m.json" "$package_dir/src/swagger.json"
-yarn swagger-typescript-api generate --path "$package_dir/src/swagger.json" -o "$package_dir/src" -n index.ts
+# templates/ overrides the fetch client so that methods without a response body still parse JSON error bodies.
+yarn swagger-typescript-api generate --path "$package_dir/src/swagger.json" -o "$package_dir/src" -n index.ts \
+  --templates "$package_dir/templates"

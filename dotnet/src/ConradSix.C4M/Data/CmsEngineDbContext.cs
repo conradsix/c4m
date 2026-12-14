@@ -80,7 +80,15 @@ internal sealed class CmsEngineDbContext(DbContextOptions<CmsEngineDbContext> op
         {
             e.HasIndex(p => p.Path).IsUnique().HasFilter("archived_at IS NULL");
             e.HasIndex(p => new { p.ParentId, p.Slug }).IsUnique().HasFilter("archived_at IS NULL");
-            e.ToTable(t => t.HasCheckConstraint("ck_pages_archived_unpublished", "archived_at IS NULL OR NOT is_published"));
+            e.HasIndex(p => p.Metadata).HasMethod("gin").HasOperators("jsonb_path_ops");
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_pages_archived_unpublished", "archived_at IS NULL OR NOT is_published");
+                t.HasCheckConstraint("ck_pages_metadata_object", "jsonb_typeof(metadata) = 'object'");
+            });
+
+            e.Property(p => p.Metadata)
+                .HasDefaultValueSql("'{}'::jsonb");
 
             e.Property(p => p.Path)
                 .ValueGeneratedOnAddOrUpdate();

@@ -2,6 +2,7 @@
 namespace ConradSix.C4M.Endpoints.Page;
 
 using System.Diagnostics;
+using System.Text.Json;
 
 using ConradSix.C4M;
 using ConradSix.C4M.Data.Model;
@@ -30,6 +31,10 @@ internal class CreatePage(IPageService pages, ILogger<CreatePage> logger)
             s.Response<CreatePageResponse>(StatusCodes.Status201Created, "Page was successfully created.");
             s.Response(StatusCodes.Status400BadRequest, "The request is invalid or would create a cycle.");
             s.Response(StatusCodes.Status409Conflict, "A page with the same path already exists.");
+            s.RequestParam(r => r.Metadata, "The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.");
+
+            // The example has no metadata: the document's examples are written by a serializer that can't write a
+            // JsonElement.
             s.ExampleRequest = new CreatePageRequest(
                 ParentId: null,
                 NavigationMenuId: null,
@@ -59,7 +64,10 @@ internal class CreatePage(IPageService pages, ILogger<CreatePage> logger)
                 InstanceId: b.InstanceId))
                 .ToList();
             var result = await pages.CreatePageAsync(
-                new NewPage(null, req.ParentId, req.NavigationMenuId, req.Slug, blocks, ToMetadata(req.Seo), req.Publish),
+                new NewPage(null, req.ParentId, req.NavigationMenuId, req.Slug, blocks, ToMetadata(req.Seo), req.Publish)
+                {
+                    PageMetadata = req.Metadata,
+                },
                 ct);
             switch (result)
             {
@@ -128,6 +136,14 @@ internal class CreatePageRequestValidator : Validator<CreatePageRequest>
         this.RuleForEach(r => r.Blocks)
             .NewBlock();
 
+        this.RuleFor(r => r.Blocks)
+            .UniqueInstanceIds(block => block.InstanceId)
+            .When(r => r.Blocks is not null);
+
+        this.RuleFor(r => r.Metadata)
+            .PageMetadata()
+            .When(r => r.Metadata is not null);
+
         this.When(r => r.Seo is not null, () =>
         {
             this.RuleFor(r => r.Seo!.Title)
@@ -145,7 +161,12 @@ public record CreatePageRequest(
     IReadOnlyList<CreatePageBlock> Blocks,
     PageSeoRequest? Seo = null,
     bool Publish = true,
-    Guid? NavigationMenuId = null);
+    Guid? NavigationMenuId = null)
+{
+    // The host's metadata for the page, saved in the same transaction: a JSON object of at most 8 KB that the engine
+    // never interprets. Leaving it out saves an empty object.
+    public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
+}
 
 public record CreatePageBlock(
     Guid BlockTypeId,

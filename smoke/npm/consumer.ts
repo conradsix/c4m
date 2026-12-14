@@ -67,4 +67,30 @@ const client = new Api({
   },
 });
 assert.equal((await client.pages.getPageByPath({ path: "/consumer" })).data.pageId, sessionId);
+
+// A method without a response body still parses a JSON error body, and leaves the error empty on success.
+const problem = {
+  statusCode: 400,
+  message: "One or more errors occurred!",
+  errors: { generalErrors: ["SEO title is required before publishing."] },
+};
+const publication = { expectedCurrentPageVersionId: sessionId, expectedIsPublished: false };
+const rejecting = new Api({
+  baseUrl: "https://cms.example.test",
+  customFetch: async (): Promise<Response> =>
+    new Response(JSON.stringify(problem), {
+      status: 400,
+      headers: { "Content-Type": "application/problem+json" },
+    }),
+});
+const rejected: unknown = await rejecting.pages.publishPage(sessionId, publication).then(
+  () => assert.fail("publishPage should reject a 400"),
+  (response: unknown) => response,
+);
+assert.deepEqual((rejected as { error: unknown }).error, problem);
+const accepting = new Api({
+  baseUrl: "https://cms.example.test",
+  customFetch: async (): Promise<Response> => new Response(null, { status: 204 }),
+});
+assert.equal((await accepting.pages.unpublishPage(sessionId, publication)).error, null);
 console.log(`Installed C4M npm packages ${process.env.C4M_PACKAGE_VERSION} passed.`);

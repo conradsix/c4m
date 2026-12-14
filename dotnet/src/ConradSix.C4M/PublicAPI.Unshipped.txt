@@ -1,1 +1,25 @@
 #nullable enable
+ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
+ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
+ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.get -> string?
+ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest!
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Metadata, out uint Version) -> void
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Equals(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? other) -> bool
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.UpdatePageMetadataRequest(System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Metadata, uint Version) -> void
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.get -> uint
+ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.init -> void
+ConradSix.C4M.Services.NewPage.PageMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
+ConradSix.C4M.Services.NewPage.PageMetadata.init -> void
+override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.ToString() -> string!
+static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator !=(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
+static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator ==(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool

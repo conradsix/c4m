@@ -119,6 +119,12 @@ internal static partial class CmsEngineLoggerMessages
         long elapsedTime,
         int count);
 
+    [LoggerMessage(
+        EventIdStart + 14,
+        LogLevel.Information,
+        "Page metadata saved for {PageId} in {ElapsedMs:D} ms")]
+    public static partial void UpdatePageMetadataEnd(this ILogger logger, Guid pageId, long elapsedMs);
+
     // Block types and menu action types (11020-11029)
     [LoggerMessage(
         EventIdStart + 20,

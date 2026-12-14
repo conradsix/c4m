@@ -128,6 +128,10 @@ internal class CreatePageRequestValidator : Validator<CreatePageRequest>
         this.RuleForEach(r => r.Blocks)
             .NewBlock();
 
+        this.RuleFor(r => r.Blocks)
+            .UniqueInstanceIds(block => block.InstanceId)
+            .When(r => r.Blocks is not null);
+
         this.When(r => r.Seo is not null, () =>
         {
             this.RuleFor(r => r.Seo!.Title)

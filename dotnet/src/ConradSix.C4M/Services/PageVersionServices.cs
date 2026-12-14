@@ -244,7 +244,8 @@ internal class PageVersionServices(
 
             if (block.InstanceId == Guid.Empty || versionBlocks.Any(item => item.PageBlock.InstanceId == block.InstanceId))
             {
-                throw new ArgumentException("Each block must have a unique instance identity within the page.");
+                throw new CmsBlockValidationException(
+                    $"Block {sortOrder}'s instanceId is empty or belongs to another block on the page; each block needs its own.");
             }
 
             var versionBlock = new PageVersionBlockEntity

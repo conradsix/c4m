@@ -32,4 +32,31 @@ public static class CmsEngineValidationExtensions
         where TItem : IExistingBlock
         =>
         ruleBuilder.SetValidator(new ExistingBlockValidator<TItem>());
+
+    // A block given an instance id needs a non-empty one that no other block in the request has. The engine checks the
+    // ids it chooses and the reused blocks' ids when it saves.
+    internal static IRuleBuilderOptionsConditions<T, IReadOnlyList<TBlock>> UniqueInstanceIds<T, TBlock>(
+        this IRuleBuilder<T, IReadOnlyList<TBlock>> ruleBuilder,
+        Func<TBlock, Guid?> instanceId)
+        =>
+        ruleBuilder.Custom((blocks, context) =>
+        {
+            var seen = new HashSet<Guid>();
+            for (var index = 0; index < blocks.Count; index++)
+            {
+                if (instanceId(blocks[index]) is not { } id)
+                {
+                    continue;
+                }
+
+                if (id == Guid.Empty)
+                {
+                    context.AddFailure($"{context.PropertyPath}[{index}].InstanceId", "A block's instanceId must not be empty.");
+                }
+                else if (!seen.Add(id))
+                {
+                    context.AddFailure($"{context.PropertyPath}[{index}].InstanceId", "Each block's instanceId must be unique within the page.");
+                }
+            }
+        });
 }

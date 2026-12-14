@@ -2,6 +2,8 @@
 namespace ConradSix.C4M.Endpoints.Page;
 
 using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 using ConradSix.C4M;
 using ConradSix.C4M.Services;
@@ -93,7 +95,12 @@ public sealed record GetPageResponse(
     Guid? CurrentPageVersionId = null,
     Guid? LatestPageVersionId = null,
     DateTimeOffset? ArchivedAt = null,
-    IReadOnlyList<PageReferenceResponse>? References = null);
+    IReadOnlyList<PageReferenceResponse>? References = null)
+{
+    // The host's metadata for the page. Editor endpoints return it; delivery leaves it out.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, JsonElement>? Metadata { get; init; }
+}
 
 // Something the version's blocks point at, in the order it first appears on the page.
 public sealed record PageReferenceResponse(string Kind, Guid TargetId);

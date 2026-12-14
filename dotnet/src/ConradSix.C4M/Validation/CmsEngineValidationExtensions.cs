@@ -1,6 +1,9 @@
 #pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace FluentValidation;
 
+using System.Text.Json;
+
+using ConradSix.C4M.Services;
 using ConradSix.C4M.Services.Model;
 using ConradSix.C4M.Validation;
 
@@ -32,6 +35,15 @@ public static class CmsEngineValidationExtensions
         where TItem : IExistingBlock
         =>
         ruleBuilder.SetValidator(new ExistingBlockValidator<TItem>());
+
+    // Page metadata is a JSON object, which its type ensures, of at most 8 KB.
+    internal static IRuleBuilderOptions<T, TMetadata> PageMetadata<T, TMetadata>(
+        this IRuleBuilder<T, TMetadata> ruleBuilder)
+        where TMetadata : IReadOnlyDictionary<string, JsonElement>?
+        =>
+        ruleBuilder
+            .Must(metadata => PageMetadataJson.Serialize(metadata) is not null)
+            .WithMessage(PageMetadataJson.TooLarge);
 
     // A block given an instance id needs a non-empty one that no other block in the request has. The engine checks the
     // ids it chooses and the reused blocks' ids when it saves.

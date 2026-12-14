@@ -32,6 +32,11 @@ internal sealed class PageEntity : EntityBase
 
     public string Path { get; set; } = null!;
 
+    // The host's metadata for the page: a JSON object the engine stores and filters by, but never interprets. It isn't
+    // versioned, and delivery never shows it.
+    [Column(TypeName = "jsonb")]
+    public string Metadata { get; set; } = "{}";
+
     [Timestamp]
     public uint Version { get; set; }
 

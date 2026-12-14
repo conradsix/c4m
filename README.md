@@ -95,15 +95,15 @@ await app.RunAsync();
 
 ### Endpoints
 
-| Area              | Routes                                                                                                 | Kind     |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | -------- |
-| Pages             | `/pages`, `/pages/{id}`, `/pages/{id}/details`, `/pages/{id}/path`, `/pages/path-availability`         | editor   |
-| Page versions     | `/pages/by-version/{id}`, `/pages/{id}/history`                                                        | editor   |
-| Page lifecycle    | `/pages/{id}/publish`, `/pages/{id}/unpublish`, `/pages/{id}/archive`, `/pages/{id}/reparent-children` | editor   |
-| Block types       | `/block-types`, `/block-types/{id}`, `/block-types/by-name/{name}`                                     | editor   |
-| Menu action types | `/menu-action-types`, `/menu-action-types/{id}`, `/menu-action-types/by-name/{name}`                   | editor   |
-| Menus             | `/menus`, `/menus/{id}`, `/navigation-settings`                                                        | editor   |
-| Published content | `/pages/by-path`, `/pages/published`, `/menus/default`, `/menus/footer`, `GET /menus/{id}`             | delivery |
+| Area              | Routes                                                                                                                 | Kind     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
+| Pages             | `/pages`, `/pages/{id}`, `/pages/{id}/details`, `/pages/{id}/metadata`, `/pages/{id}/path`, `/pages/path-availability` | editor   |
+| Page versions     | `/pages/by-version/{id}`, `/pages/{id}/history`                                                                        | editor   |
+| Page lifecycle    | `/pages/{id}/publish`, `/pages/{id}/unpublish`, `/pages/{id}/archive`, `/pages/{id}/reparent-children`                 | editor   |
+| Block types       | `/block-types`, `/block-types/{id}`, `/block-types/by-name/{name}`                                                     | editor   |
+| Menu action types | `/menu-action-types`, `/menu-action-types/{id}`, `/menu-action-types/by-name/{name}`                                   | editor   |
+| Menus             | `/menus`, `/menus/{id}`, `/navigation-settings`                                                                        | editor   |
+| Published content | `/pages/by-path`, `/pages/published`, `/menus/default`, `/menus/footer`, `GET /menus/{id}`                             | delivery |
 
 ### Hooks
 
@@ -124,6 +124,20 @@ Everything but the database has a default. Replace or add hooks on the builder:
 Your service reads through `ICmsPageReader` and `IBlockReferenceQuery`, and writes through `IPageService`,
 `IPageVersionServices` and `IBlockReferenceReindexer`. Keep page and version ids as plain values: C4M's tables are its
 own, so don't add foreign keys or navigations into them.
+
+### Page metadata
+
+A page can carry your service's own metadata, such as where it came from: a JSON object of at most 8 KB, measured as
+compact UTF-8 JSON. It belongs to the page, not its versions, and the engine never interprets it.
+
+- Give it when you create the page, as `metadata` on `POST /pages` or `NewPage.PageMetadata`. It's saved in the same
+  transaction as the page; left out, it's an empty object.
+- Replace it with `PUT /pages/{id}/metadata` and `{ metadata, version }`, where `version` is the page's version token.
+  A stale token is a 409 with a `ConflictResponse`, as `/details` gives. Changing it saves no version and tells the
+  change handler nothing.
+- Editor endpoints return it, as `metadata` on `GetPageResponse` and `ListPagesResponseItem`. Delivery never does.
+- `GET /pages?metadata={"source":{"system":"legacy-cms"}}` lists the pages whose metadata contains that JSON object, as
+  PostgreSQL's `@>` has it. It combines with the other filters and paging, and a GIN index serves it.
 
 ### Atomicity
 

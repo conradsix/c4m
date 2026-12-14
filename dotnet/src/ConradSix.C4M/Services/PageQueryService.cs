@@ -24,7 +24,7 @@ internal class PageQueryService(
             .GetQuery()
             .SingleOrDefaultAsync(pv => pv.PageId == pageId && pv.IsCurrent == true && pv.Page.IsPublished, ct);
 
-        return await this.MapToResponseAsync(pageVersion, ct);
+        return await this.MapToResponseAsync(pageVersion, includeMetadata: true, ct);
     }
 
     public async Task<GetPageResponse?> GetPageByIdLatestAsync(Guid pageId, CancellationToken ct, bool includeArchived = false)
@@ -34,7 +34,7 @@ internal class PageQueryService(
             .OrderByDescending(pv => pv.CreatedAt).ThenByDescending(pv => pv.Id)
             .FirstOrDefaultAsync(pv => pv.PageId == pageId, ct);
 
-        return await this.MapToResponseAsync(pageVersion, ct);
+        return await this.MapToResponseAsync(pageVersion, includeMetadata: true, ct);
     }
 
     public async Task<GetPageResponse?> GetPageByVersionIdAsync(Guid pageVersionId, CancellationToken ct, bool includeArchived = false)
@@ -43,7 +43,7 @@ internal class PageQueryService(
             .GetQuery(includeArchived)
             .SingleOrDefaultAsync(pv => pv.Id == pageVersionId, ct);
 
-        return await this.MapToResponseAsync(pageVersion, ct);
+        return await this.MapToResponseAsync(pageVersion, includeMetadata: true, ct);
     }
 
     public async Task<GetPageResponse?> GetPageByPathAsync(string path, CancellationToken ct)
@@ -52,7 +52,8 @@ internal class PageQueryService(
             .GetQuery()
             .SingleOrDefaultAsync(pv => pv.Page.Path == path && pv.IsCurrent == true && pv.Page.IsPublished, ct);
 
-        return await this.MapToResponseAsync(pageVersion, ct);
+        // Delivery: metadata is the host's, for editors.
+        return await this.MapToResponseAsync(pageVersion, includeMetadata: false, ct);
     }
 
     public async Task<string?> GetPagePathByIdAsync(Guid pageId, CancellationToken ct) => await ctx.Pages
@@ -93,6 +94,11 @@ internal class PageQueryService(
         if (request.ParentId.HasValue)
         {
             query = query.Where(p => p.ParentId == request.ParentId);
+        }
+
+        if (!string.IsNullOrEmpty(request.Metadata))
+        {
+            query = query.Where(p => EF.Functions.JsonContains(p.Metadata, request.Metadata));
         }
 
         // Apply string filters
@@ -184,6 +190,7 @@ internal class PageQueryService(
                 p.CreatedAt,
                 p.IsPublished,
                 p.ArchivedAt,
+                p.Metadata,
                 SeoTitle = p.Versions
                     .OrderByDescending(v => v.CreatedAt)
                     .ThenByDescending(v => v.Id)
@@ -209,7 +216,10 @@ internal class PageQueryService(
             p.UpdatedAt,
             p.IsPublished,
             p.SeoTitle,
-            p.ArchivedAt)).ToList();
+            p.ArchivedAt)
+        {
+            Metadata = PageMetadataJson.Deserialize(p.Metadata),
+        }).ToList();
 
         var nextOffset = request.Offset + request.Limit < total
             ? request.Offset + request.Limit
@@ -345,6 +355,7 @@ internal class PageQueryService(
 
     private async Task<GetPageResponse?> MapToResponseAsync(
         PageVersionEntity? pageVersion,
+        bool includeMetadata,
         CancellationToken cancellationToken)
     {
         if (pageVersion is null)
@@ -453,7 +464,10 @@ internal class PageQueryService(
                 .Select(reference => new PageReferenceResponse(reference.Kind, reference.TargetId))
                 .Distinct(),],
             CurrentPageVersionId: await ctx.PageVersions.Where(version => version.PageId == page.Id && version.IsCurrent == true).Select(version => (Guid?)version.Id).SingleOrDefaultAsync(cancellationToken),
-            LatestPageVersionId: await ctx.PageVersions.Where(version => version.PageId == page.Id).OrderByDescending(version => version.CreatedAt).ThenByDescending(version => version.Id).Select(version => (Guid?)version.Id).FirstOrDefaultAsync(cancellationToken));
+            LatestPageVersionId: await ctx.PageVersions.Where(version => version.PageId == page.Id).OrderByDescending(version => version.CreatedAt).ThenByDescending(version => version.Id).Select(version => (Guid?)version.Id).FirstOrDefaultAsync(cancellationToken))
+        {
+            Metadata = includeMetadata ? PageMetadataJson.Deserialize(page.Metadata) : null,
+        };
     }
 
     private static LinkedPageBlock[] ToLinkedPageBlocks(PageVersionEntity version) => [.. version.VersionBlocks

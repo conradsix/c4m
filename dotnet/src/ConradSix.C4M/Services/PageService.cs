@@ -1,6 +1,8 @@
 #pragma warning disable SA1402 // The page creation contracts are kept with the service.
 namespace ConradSix.C4M.Services;
 
+using System.Text.Json;
+
 using ConradSix.C4M;
 using ConradSix.C4M.Data;
 using ConradSix.C4M.Data.Model;
@@ -16,7 +18,7 @@ public interface IPageService
 }
 
 // IdempotencyKey keys the page's first version, as PageVersionWrite does for later ones: a caller writing a version
-// with the same key afterwards finds that one.
+// with the same key afterwards finds that one. Metadata is the first version's SEO; PageMetadata is the page's own.
 public sealed record NewPage(
     Guid? PageId,
     Guid? ParentId,
@@ -25,7 +27,12 @@ public sealed record NewPage(
     IReadOnlyList<PageBlock> Blocks,
     PageVersionMetadata Metadata,
     bool Publish,
-    string? IdempotencyKey = null);
+    string? IdempotencyKey = null)
+{
+    // The host's metadata for the page, kept with the page rather than its versions: a JSON object of at most 8 KB that
+    // the engine never interprets. Null saves an empty object.
+    public IReadOnlyDictionary<string, JsonElement>? PageMetadata { get; init; }
+}
 
 public abstract record CreatePageResult;
 
@@ -82,6 +89,11 @@ internal sealed class PageService(
     // The result, and whether a published page was created, which the change handler needs to hear about.
     private async Task<(CreatePageResult Result, bool Published)> CreateAsync(NewPage page, CancellationToken cancellationToken)
     {
+        if (PageMetadataJson.Serialize(page.PageMetadata) is not { } metadata)
+        {
+            return (new CreatePageInvalid([PageMetadataJson.TooLarge]), false);
+        }
+
         await using var transaction = await ctx.Database.BeginTransactionAsync(cancellationToken);
         await CmsLocks.PublicationAsync(ctx.Database, cancellationToken);
         if (page.PageId is { } chosenId && await ctx.Pages.AsNoTracking()
@@ -111,6 +123,7 @@ internal sealed class PageService(
             ParentId = page.ParentId,
             NavigationMenuId = page.NavigationMenuId,
             Slug = page.Slug,
+            Metadata = metadata,
         };
         if (page.PageId is { } id)
         {

@@ -862,9 +862,16 @@ export class HttpClient<SecurityDataType = unknown> {
       r.data = null as unknown as T;
       r.error = null as unknown as E;
 
-      const data = !responseFormat
+      // C4M: a JSON error body is read even when the success response has none.
+      const bodyFormat: ResponseFormat | undefined =
+        responseFormat ||
+        (!response.ok &&
+        /\bjson\b/i.test(response.headers.get("Content-Type") ?? "")
+          ? "json"
+          : undefined);
+      const data = !bodyFormat
         ? r
-        : await response[responseFormat]()
+        : await response[bodyFormat]()
             .then((data) => {
               if (r.ok) {
                 r.data = data;
@@ -1202,7 +1209,7 @@ export class Api<
       data: PagePublicationRequest,
       params: RequestParams = {},
     ) =>
-      this.request<void, void>({
+      this.request<void, ErrorResponse | void>({
         path: `/pages/${id}/publish`,
         method: "POST",
         body: data,

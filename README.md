@@ -199,6 +199,8 @@ const { data: page } = await c4m.pages.getPageByPath({ path: "/about-us" });
 ```
 
 The client is generated from the sample host's OpenAPI document, so its types follow the engine's endpoints exactly.
+A failed call throws the response, with a JSON error body parsed into `error`, including from the methods whose
+success has no body.
 
 ## Preview
 

@@ -771,11 +771,21 @@
           "x-position": 1
         },
         "responses": {
-          "409": {
-            "description": ""
-          },
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": ""
           }
         }
       }

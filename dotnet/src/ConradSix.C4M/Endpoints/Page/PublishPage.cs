@@ -16,7 +16,9 @@ internal sealed class PublishPage(CmsEngineDbContext ctx, ICmsChangeHandler chan
     public override void Configure()
     {
         this.Post("/pages/{id}/publish");
-        this.Description(builder => builder.Produces(StatusCodes.Status409Conflict));
+        this.Description(builder => builder
+            .ProducesProblemFE(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status409Conflict));
         this.Summary(summary => summary.Summary = "Publishes the saved Current version of a page.");
     }
 

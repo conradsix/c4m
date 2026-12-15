@@ -35,6 +35,10 @@ await using (var first = CreateHost())
     var resolved = await first.Services.GetRequiredService<IAssetResolver>()
         .ResolveImagesAsync([image.Id], CancellationToken.None);
     Require(resolved.ContainsKey(image.Id), "The packaged asset resolver was not registered.");
+    var file = assets.AddAsset();
+    var files = await first.Services.GetRequiredService<IAssetResolver>()
+        .ResolveAssetsAsync([file.Id], CancellationToken.None);
+    Require(files.ContainsKey(file.Id), "The packaged asset resolver resolves no files.");
     await first.StopAsync();
 }
 

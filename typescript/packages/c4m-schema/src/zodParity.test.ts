@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { isJsonEqual } from "./isJsonEqual.js";
 import { standardMenuActions } from "./menuActions.js";
-import { ImageRefSchema, PageRefSchema } from "./references.js";
+import { AssetRefSchema, ImageRefSchema, PageRefSchema, ResourceRefSchema } from "./references.js";
 
 // The schemas zod emits, and which data zod takes as stored, for the engine's validator to agree with. Stored data is
 // zod's output, so a sample is valid when zod parses it and gives it back unchanged. The engine's tests read the
@@ -234,12 +234,41 @@ const cases: ReadonlyArray<{ name: string; schema: z.ZodType; samples: readonly 
   },
   {
     name: "references",
-    schema: z.object({ image: ImageRefSchema.nullable(), page: PageRefSchema }),
+    schema: z.object({
+      image: ImageRefSchema.nullable(),
+      page: PageRefSchema,
+      files: z.array(AssetRefSchema),
+    }),
     samples: [
-      { image: { __typename: "image-ref", id }, page: { __typename: "page-ref", id } },
-      { image: null, page: { __typename: "page-ref", id } },
-      { image: { __typename: "page-ref", id }, page: { __typename: "page-ref", id } },
-      { image: null, page: { __typename: "page-ref", id: "x" } },
+      {
+        image: { __typename: "image-ref", id },
+        page: { __typename: "page-ref", id },
+        files: [{ __typename: "asset-ref", id }],
+      },
+      { image: null, page: { __typename: "page-ref", id }, files: [] },
+      { image: { __typename: "page-ref", id }, page: { __typename: "page-ref", id }, files: [] },
+      { image: null, page: { __typename: "page-ref", id: "x" }, files: [] },
+      {
+        image: null,
+        page: { __typename: "page-ref", id },
+        files: [{ __typename: "image-ref", id }],
+      },
+      {
+        image: null,
+        page: { __typename: "page-ref", id },
+        files: [{ __typename: "asset-ref", id: "x" }],
+      },
+    ],
+  },
+  {
+    name: "any resource reference",
+    schema: ResourceRefSchema,
+    samples: [
+      { __typename: "image-ref", id },
+      { __typename: "asset-ref", id },
+      { __typename: "page-ref", id },
+      { __typename: "file-ref", id },
+      { __typename: "asset-ref", id, extra: true },
     ],
   },
   ...standardMenuActions.map((action) => ({

@@ -111,7 +111,7 @@ Everything but the database has a default. Replace or add hooks on the builder:
 
 | Hook                       | Builder method                    | Default          | What it does                                                                                                                  |
 | -------------------------- | --------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `IAssetResolver`           | `UseAssetResolver<T>()`           | no images        | Turns the `image-ref` ids in blocks into image details for readers.                                                           |
+| `IAssetResolver`           | `UseAssetResolver<T>()`           | none             | Turns the `image-ref` and `asset-ref` ids in blocks into image and file details for readers.                                  |
 | `ICmsChangeHandler`        | `UseChangeHandler<T>()`           | nothing          | Hears about published changes, for example to purge a site's cache.                                                           |
 | `IBlockChangeDescriber`    | `UseBlockChangeDescriber<T>()`    | generic wording  | Words the change summaries in a page's history.                                                                               |
 | `ILinkedPageImageSelector` | `UseLinkedPageImageSelector<T>()` | none             | Picks the image shown for a page another page links to.                                                                       |
@@ -186,7 +186,7 @@ The engine checks each block against its type's JSON Schema, which is what zod's
 implements JSON Schema 2020-12 for the keywords zod emits, and refuses to register a schema that uses any other, so a
 rule is never silently skipped. [docs/validation.md](docs/validation.md) has the details.
 
-The package also has the engine's own contracts: `image-ref` and `page-ref` references, `page-ref:` links in markdown,
+The package also has the engine's own contracts: `image-ref`, `asset-ref` and `page-ref` references, `page-ref:` links in markdown,
 page SEO limits, and the standard menu actions (`empty`, `page-link` and `external-link`).
 
 ## Client
@@ -227,7 +227,7 @@ services.AddC4MTesting();
 ```
 
 - `C4MTestData` seeds block types and pages, and `ResetAsync` empties the engine's tables between tests.
-- `FakeAssetResolver` returns the images you add to it.
+- `FakeAssetResolver` returns the images and files you add to it.
 - `RecordingChangeHandler` records the changes the engine reports.
 
 ## Develop

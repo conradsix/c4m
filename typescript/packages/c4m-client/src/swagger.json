@@ -2171,7 +2171,8 @@
           "blockData",
           "images",
           "pages",
-          "instanceId"
+          "instanceId",
+          "assets"
         ],
         "properties": {
           "id": {
@@ -2206,6 +2207,12 @@
           "instanceId": {
             "type": "string",
             "format": "uuid"
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetPageResponseBlockAsset"
+            }
           }
         }
       },
@@ -2239,6 +2246,54 @@
                 "$ref": "#/components/schemas/GetPageResponseBlockImage"
               }
             ]
+          }
+        }
+      },
+      "GetPageResponseBlockAsset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "contentType"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

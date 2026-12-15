@@ -220,6 +220,7 @@ export interface GetPageResponseBlock {
   pages: GetPageResponseBlockPage[];
   /** @format uuid */
   instanceId: string;
+  assets: GetPageResponseBlockAsset[];
 }
 
 export interface GetPageResponseBlockPage {
@@ -229,6 +230,22 @@ export interface GetPageResponseBlockPage {
   path: string;
   title: string;
   heroImage?: GetPageResponseBlockImage | null;
+}
+
+export interface GetPageResponseBlockAsset {
+  /** @format uuid */
+  id: string;
+  url: string;
+  contentType: string;
+  fileName?: string | null;
+  /** @format int64 */
+  size?: number | null;
+  /** @format int32 */
+  width?: number | null;
+  /** @format int32 */
+  height?: number | null;
+  altText?: string | null;
+  title?: string | null;
 }
 
 export interface PageBreadcrumbItem {

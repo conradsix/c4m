@@ -27,6 +27,7 @@ public sealed class AssetReferenceTests(C4MAppFixture fixture) : IAsyncDisposabl
             Height = 1080,
             AltText = "A walk round the villa",
             Title = "Villa tour",
+            UploadedAt = new DateTimeOffset(2025, 3, 14, 9, 30, 0, TimeSpan.Zero),
         };
         fixture.Assets.Add(video);
         var brochure = fixture.Assets.AddAsset();
@@ -47,11 +48,13 @@ public sealed class AssetReferenceTests(C4MAppFixture fixture) : IAsyncDisposabl
         assets[0].GetProperty("height").GetInt32().Should().Be(1080);
         assets[0].GetProperty("altText").GetString().Should().Be("A walk round the villa");
         assets[0].GetProperty("title").GetString().Should().Be("Villa tour");
+        assets[0].GetProperty("uploadedAt").GetDateTimeOffset().Should().Be(video.UploadedAt);
         assets[1].GetProperty("id").GetGuid().Should().Be(brochure.Id);
         assets[1].GetProperty("contentType").GetString().Should().Be("application/pdf");
         assets[1].GetProperty("fileName").GetString().Should().Be("document.pdf");
         assets[1].GetProperty("width").ValueKind.Should().Be(JsonValueKind.Null);
         assets[1].GetProperty("title").ValueKind.Should().Be(JsonValueKind.Null);
+        assets[1].GetProperty("uploadedAt").ValueKind.Should().Be(JsonValueKind.Null);
         assets[2].GetProperty("id").GetGuid().Should().Be(video.Id);
     }
 

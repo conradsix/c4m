@@ -144,7 +144,10 @@ public sealed record GetPageResponseBlockAsset(
     int? Width,
     int? Height,
     string? AltText,
-    string? Title);
+    string? Title)
+{
+    public DateTimeOffset? UploadedAt { get; init; }
+}
 
 public sealed record GetPageResponseBlockPage(
     Guid Id,

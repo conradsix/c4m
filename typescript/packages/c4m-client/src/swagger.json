@@ -2294,6 +2294,11 @@
           "title": {
             "type": "string",
             "nullable": true
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         }
       },

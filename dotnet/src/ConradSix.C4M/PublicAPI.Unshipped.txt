@@ -18,6 +18,8 @@ ConradSix.C4M.CmsAsset.Size.get -> long?
 ConradSix.C4M.CmsAsset.Size.init -> void
 ConradSix.C4M.CmsAsset.Title.get -> string?
 ConradSix.C4M.CmsAsset.Title.init -> void
+ConradSix.C4M.CmsAsset.UploadedAt.get -> System.DateTimeOffset?
+ConradSix.C4M.CmsAsset.UploadedAt.init -> void
 ConradSix.C4M.CmsAsset.Url.get -> string!
 ConradSix.C4M.CmsAsset.Url.init -> void
 ConradSix.C4M.CmsAsset.Width.get -> int?
@@ -47,6 +49,8 @@ ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Size.get -> long?
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Size.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Title.get -> string?
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Title.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.UploadedAt.get -> System.DateTimeOffset?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.UploadedAt.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.get -> string!
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Width.get -> int?

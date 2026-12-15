@@ -512,7 +512,10 @@ internal class PageQueryService(
             Width: asset.Width,
             Height: asset.Height,
             AltText: asset.AltText,
-            Title: asset.Title);
+            Title: asset.Title)
+        {
+            UploadedAt = asset.UploadedAt,
+        };
 
     private async Task<Guid?> ResolveNavigationMenuIdAsync(
         PageEntity page,

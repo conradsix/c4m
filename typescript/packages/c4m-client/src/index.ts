@@ -246,6 +246,8 @@ export interface GetPageResponseBlockAsset {
   height?: number | null;
   altText?: string | null;
   title?: string | null;
+  /** @format date-time */
+  uploadedAt?: string | null;
 }
 
 export interface PageBreadcrumbItem {

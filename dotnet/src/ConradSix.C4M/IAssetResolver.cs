@@ -59,4 +59,7 @@ public sealed record CmsAsset(
 
     // A title or caption for the file, such as a video's name.
     public string? Title { get; init; }
+
+    // When the file was uploaded, for example for a video's structured data.
+    public DateTimeOffset? UploadedAt { get; init; }
 }

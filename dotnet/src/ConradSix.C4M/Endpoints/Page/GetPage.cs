@@ -130,6 +130,22 @@ public sealed record GetPageResponseBlockImage(
 #pragma warning restore CA1054 // URI-like parameters should not be strings
     string AltText);
 
+// A file the block points at with an asset-ref, as the host's asset resolver describes it.
+public sealed record GetPageResponseBlockAsset(
+    Guid Id,
+#pragma warning disable CA1054 // URI-like parameters should not be strings
+#pragma warning disable CA1056 // URI-like properties should not be strings
+    string Url,
+#pragma warning restore CA1056 // URI-like properties should not be strings
+#pragma warning restore CA1054 // URI-like parameters should not be strings
+    string ContentType,
+    string? FileName,
+    long? Size,
+    int? Width,
+    int? Height,
+    string? AltText,
+    string? Title);
+
 public sealed record GetPageResponseBlockPage(
     Guid Id,
     string Slug,
@@ -145,4 +161,9 @@ public sealed record GetPageResponseBlock(
     string BlockData,
     IReadOnlyList<GetPageResponseBlockImage> Images,
     IReadOnlyList<GetPageResponseBlockPage> Pages,
-    Guid InstanceId = default);
+    Guid InstanceId = default)
+{
+    // The files the block's asset-refs point at, in the order they appear in it. Those the host can't resolve are left
+    // out.
+    public IReadOnlyList<GetPageResponseBlockAsset> Assets { get; init; } = [];
+}

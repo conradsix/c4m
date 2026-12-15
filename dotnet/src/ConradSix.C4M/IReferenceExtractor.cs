@@ -26,4 +26,7 @@ public static class CmsReferenceKinds
     public const string Page = "page-ref";
 
     public const string Image = "image-ref";
+
+    // Any other file, such as a video or a PDF.
+    public const string Asset = "asset-ref";
 }

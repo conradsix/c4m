@@ -406,6 +406,15 @@ internal class PageQueryService(
             .Distinct()
             .ToArray();
         var images = await assetResolver.ResolveImagesAsync(imageIds, cancellationToken);
+        var assetIds = pageVersion.VersionBlocks
+            .SelectMany(versionBlock => versionBlock.PageBlock.References)
+            .Where(reference => reference.Kind == CmsReferenceKinds.Asset)
+            .Select(reference => reference.TargetId)
+            .Distinct()
+            .ToArray();
+        var assets = assetIds.Length == 0
+            ? new Dictionary<Guid, CmsAsset>()
+            : await assetResolver.ResolveAssetsAsync(assetIds, cancellationToken);
         var page = pageVersion.Page;
         var effectiveNavigationMenuId = await this.ResolveNavigationMenuIdAsync(page, cancellationToken);
         var blocks = pageVersion.VersionBlocks
@@ -433,7 +442,13 @@ internal class PageQueryService(
                         Title: linkedPage.Slug,
                         HeroImage: referencedPageHeroImageIds.TryGetValue(linkedPage.Id, out var heroImageId) && images.TryGetValue(heroImageId, out var heroImage)
                             ? MapImage(heroImage)
-                            : null)),]))
+                            : null)),])
+            {
+                Assets = [.. block.References
+                    .Where(reference => reference.Kind == CmsReferenceKinds.Asset && assets.ContainsKey(reference.TargetId))
+                    .OrderBy(reference => reference.Ordinal)
+                    .Select(reference => MapAsset(assets[reference.TargetId])),],
+            })
             .ToArray();
 
         return new GetPageResponse(
@@ -486,6 +501,18 @@ internal class PageQueryService(
             Height: image.Height ?? 0,
             ImageUrl: image.Url,
             AltText: image.AltText);
+
+    private static GetPageResponseBlockAsset MapAsset(CmsAsset asset) =>
+        new(
+            Id: asset.Id,
+            Url: asset.Url,
+            ContentType: asset.ContentType,
+            FileName: asset.FileName,
+            Size: asset.Size,
+            Width: asset.Width,
+            Height: asset.Height,
+            AltText: asset.AltText,
+            Title: asset.Title);
 
     private async Task<Guid?> ResolveNavigationMenuIdAsync(
         PageEntity page,

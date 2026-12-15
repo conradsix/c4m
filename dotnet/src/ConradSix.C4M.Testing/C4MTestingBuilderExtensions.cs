@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 public static class C4MTestingBuilderExtensions
 {
-    // Resolves images from a FakeAssetResolver singleton, which tests add images to.
+    // Resolves images and files from a FakeAssetResolver singleton, which tests add them to.
     public static C4MBuilder UseFakeAssetResolver(this C4MBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

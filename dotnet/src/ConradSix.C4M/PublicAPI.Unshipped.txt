@@ -1,8 +1,56 @@
 #nullable enable
+ConradSix.C4M.CmsAsset
+ConradSix.C4M.CmsAsset.<Clone>$() -> ConradSix.C4M.CmsAsset!
+ConradSix.C4M.CmsAsset.AltText.get -> string?
+ConradSix.C4M.CmsAsset.AltText.init -> void
+ConradSix.C4M.CmsAsset.CmsAsset(System.Guid Id, string! Url, string! ContentType) -> void
+ConradSix.C4M.CmsAsset.ContentType.get -> string!
+ConradSix.C4M.CmsAsset.ContentType.init -> void
+ConradSix.C4M.CmsAsset.Deconstruct(out System.Guid Id, out string! Url, out string! ContentType) -> void
+ConradSix.C4M.CmsAsset.Equals(ConradSix.C4M.CmsAsset? other) -> bool
+ConradSix.C4M.CmsAsset.FileName.get -> string?
+ConradSix.C4M.CmsAsset.FileName.init -> void
+ConradSix.C4M.CmsAsset.Height.get -> int?
+ConradSix.C4M.CmsAsset.Height.init -> void
+ConradSix.C4M.CmsAsset.Id.get -> System.Guid
+ConradSix.C4M.CmsAsset.Id.init -> void
+ConradSix.C4M.CmsAsset.Size.get -> long?
+ConradSix.C4M.CmsAsset.Size.init -> void
+ConradSix.C4M.CmsAsset.Title.get -> string?
+ConradSix.C4M.CmsAsset.Title.init -> void
+ConradSix.C4M.CmsAsset.Url.get -> string!
+ConradSix.C4M.CmsAsset.Url.init -> void
+ConradSix.C4M.CmsAsset.Width.get -> int?
+ConradSix.C4M.CmsAsset.Width.init -> void
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlock.Assets.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset!>!
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlock.Assets.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.<Clone>$() -> ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset!
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.AltText.get -> string?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.AltText.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.ContentType.get -> string!
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.ContentType.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Deconstruct(out System.Guid Id, out string! Url, out string! ContentType, out string? FileName, out long? Size, out int? Width, out int? Height, out string? AltText, out string? Title) -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Equals(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? other) -> bool
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.FileName.get -> string?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.FileName.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.GetPageResponseBlockAsset(System.Guid Id, string! Url, string! ContentType, string? FileName, long? Size, int? Width, int? Height, string? AltText, string? Title) -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Height.get -> int?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Height.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Id.get -> System.Guid
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Id.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Size.get -> long?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Size.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Title.get -> string?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Title.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.get -> string!
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Width.get -> int?
+ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Width.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.get -> string?
 ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
@@ -16,10 +64,23 @@ ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.UpdatePageMetadataRequest(System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Metadata, uint Version) -> void
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.get -> uint
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.init -> void
+ConradSix.C4M.IAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
+ConradSix.C4M.NullAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
 ConradSix.C4M.Services.NewPage.PageMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Services.NewPage.PageMetadata.init -> void
+const ConradSix.C4M.CmsReferenceKinds.Asset = "asset-ref" -> string!
+override ConradSix.C4M.CmsAsset.Equals(object? obj) -> bool
+override ConradSix.C4M.CmsAsset.GetHashCode() -> int
+override ConradSix.C4M.CmsAsset.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.ToString() -> string!
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Equals(object? obj) -> bool
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.GetHashCode() -> int
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.ToString() -> string!
+static ConradSix.C4M.CmsAsset.operator !=(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
+static ConradSix.C4M.CmsAsset.operator ==(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
+static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator !=(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
+static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator ==(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator !=(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator ==(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool

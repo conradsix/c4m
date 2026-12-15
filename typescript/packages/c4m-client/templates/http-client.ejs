@@ -1,8 +1,9 @@
 <%
 /*
- * swagger-typescript-api 13.2.7's fetch client (templates/base/http-clients/fetch-http-client.ejs), with one change:
+ * swagger-typescript-api 13.2.7's fetch client (templates/base/http-clients/fetch-http-client.ejs), with two changes:
  * a method whose success has no body, such as publishPage, unpublishPage and archivePage, still parses a JSON error
  * body into `error`, as the methods with a body do. Upstream reads a body only in the success response's format.
+ * And a 204 has no body to read: updatePageDetails and updatePageMetadata answer 204 for a folder, with null `data`.
  */
 const { apiConfig, generateResponses, config } = it;
 %>
@@ -200,9 +201,10 @@ export class HttpClient<SecurityDataType = unknown> {
             r.data = (null as unknown) as T;
             r.error = (null as unknown) as E;
 
-            // C4M: a JSON error body is read even when the success response has none.
-            const bodyFormat: ResponseFormat | undefined = responseFormat
-                || (!response.ok && /\bjson\b/i.test(response.headers.get("Content-Type") ?? "") ? "json" : undefined);
+            // C4M: a JSON error body is read even when the success response has none, and a 204 has none to read.
+            const bodyFormat: ResponseFormat | undefined = response.status === 204
+                ? undefined
+                : responseFormat || (!response.ok && /\bjson\b/i.test(response.headers.get("Content-Type") ?? "") ? "json" : undefined);
             const data = !bodyFormat ? r : await response[bodyFormat]()
                 .then((data) => {
                     if (r.ok) {

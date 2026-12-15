@@ -52,6 +52,11 @@ export enum PagePathAvailability {
   CircularParent = 4,
 }
 
+export enum PageKind {
+  Page = 0,
+  Folder = 1,
+}
+
 export interface PageLifecycleConflict {
   code: string;
   message: string;
@@ -76,68 +81,30 @@ export interface UnpublishMenuReference {
   itemTitle: string;
 }
 
-export interface CreatePageResponse {
-  /** @format uuid */
-  id: string;
+export interface UnpublishPageConflict {
+  code: string;
+  message: string;
+  /** @format int32 */
+  totalPages: number;
+  pages: UnpublishPageReference[];
+  /** @format int32 */
+  totalMenus: number;
+  menus: UnpublishMenuReference[];
 }
 
-/** @example {"parentId":null,"slug":"about-us","blocks":[{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}],"seo":{"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true},"publish":true,"navigationMenuId":null,"metadata":null} */
-export interface CreatePageRequest {
-  /**
-   * @format uuid
-   * @example null
-   */
-  parentId?: string | null;
-  /**
-   * @minLength 1
-   * @example "about-us"
-   */
-  slug: string;
-  /** @example [{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}] */
-  blocks: CreatePageBlock[];
-  /** @example {"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true} */
-  seo?: PageSeoRequest | null;
-  /** @example true */
-  publish: boolean;
-  /**
-   * @format uuid
-   * @example null
-   */
-  navigationMenuId?: string | null;
-  /**
-   * The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.
-   * @example null
-   */
-  metadata?: Record<string, any>;
+export interface UnpublishPageReference {
+  /** @format uuid */
+  pageId: string;
+  /** @format uuid */
+  pageVersionId: string;
+  path: string;
+  reason: string;
 }
 
-export interface CreatePageBlock {
-  /**
-   * @format uuid
-   * @minLength 1
-   */
-  blockTypeId: string;
-  /** @minLength 1 */
-  blockData: string;
+export interface PagePublicationRequest {
   /** @format uuid */
-  instanceId?: string | null;
-}
-
-export interface PageSeoRequest {
-  /**
-   * @minLength 0
-   * @maxLength 60
-   */
-  title?: string | null;
-  /**
-   * @minLength 0
-   * @maxLength 160
-   */
-  description?: string | null;
-  /** @format uuid */
-  socialImageId?: string | null;
-  index: boolean;
-  follow: boolean;
+  expectedCurrentPageVersionId?: string | null;
+  expectedIsPublished: boolean;
 }
 
 /** the dto used to send an error response to the client */
@@ -255,12 +222,118 @@ export interface PageBreadcrumbItem {
   pageId: string;
   slug: string;
   path: string;
+  kind: PageKind;
 }
 
 export interface PageReferenceResponse {
   kind: string;
   /** @format uuid */
   targetId: string;
+}
+
+export interface ConflictResponse {
+  /** @format uuid */
+  id: string;
+  version: number;
+  /** @format date-time */
+  updatedAt: string;
+}
+
+export interface ConvertToPageRequest {
+  blocks: CreatePageBlock[];
+  /** The folder's version token, from ListPagesResponseItem.version or a ConflictResponse. */
+  version: number;
+  seo?: PageSeoRequest | null;
+  /** Whether to publish the page as it's converted. Defaults to true. */
+  publish: boolean;
+}
+
+export interface CreatePageBlock {
+  /**
+   * @format uuid
+   * @minLength 1
+   */
+  blockTypeId: string;
+  /** @minLength 1 */
+  blockData: string;
+  /** @format uuid */
+  instanceId?: string | null;
+}
+
+export interface PageSeoRequest {
+  /**
+   * @minLength 0
+   * @maxLength 60
+   */
+  title?: string | null;
+  /**
+   * @minLength 0
+   * @maxLength 160
+   */
+  description?: string | null;
+  /** @format uuid */
+  socialImageId?: string | null;
+  index: boolean;
+  follow: boolean;
+}
+
+export interface CreatePageResponse {
+  /** @format uuid */
+  id: string;
+}
+
+/** @example {"parentId":null,"slug":"guides","navigationMenuId":null,"metadata":null} */
+export interface CreateFolderRequest {
+  /**
+   * @format uuid
+   * @example null
+   */
+  parentId?: string | null;
+  /**
+   * @minLength 1
+   * @example "guides"
+   */
+  slug: string;
+  /**
+   * @format uuid
+   * @example null
+   */
+  navigationMenuId?: string | null;
+  /**
+   * The host's metadata for the folder: a JSON object of at most 8 KB that the engine never interprets. Left out, it's an empty object.
+   * @example null
+   */
+  metadata?: Record<string, any>;
+}
+
+/** @example {"parentId":null,"slug":"about-us","blocks":[{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}],"seo":{"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true},"publish":true,"navigationMenuId":null,"metadata":null} */
+export interface CreatePageRequest {
+  /**
+   * @format uuid
+   * @example null
+   */
+  parentId?: string | null;
+  /**
+   * @minLength 1
+   * @example "about-us"
+   */
+  slug: string;
+  /** @example [{"blockTypeId":"87654321-4321-4321-4321-210987654321","blockData":"{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}","instanceId":null}] */
+  blocks: CreatePageBlock[];
+  /** @example {"title":"About us","description":"Learn who we are and what we do.","socialImageId":null,"index":true,"follow":true} */
+  seo?: PageSeoRequest | null;
+  /** @example true */
+  publish: boolean;
+  /**
+   * @format uuid
+   * @example null
+   */
+  navigationMenuId?: string | null;
+  /**
+   * The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.
+   * @example null
+   */
+  metadata?: Record<string, any>;
 }
 
 export type GetPageRequest = object;
@@ -353,6 +426,10 @@ export interface ListPagesResponseItem {
   /** @format int32 */
   linksFromMenus: number;
   metadata: Record<string, any>;
+  kind: PageKind;
+  version: number;
+  /** @format uuid */
+  navigationMenuId?: string | null;
 }
 
 export type ListPagesRequest = object;
@@ -373,12 +450,6 @@ export interface PublishedPageItem {
   updatedAt: string;
 }
 
-export interface PagePublicationRequest {
-  /** @format uuid */
-  expectedCurrentPageVersionId?: string | null;
-  expectedIsPublished: boolean;
-}
-
 export interface ReparentPageChildrenResponse {
   /** @format int32 */
   movedPages: number;
@@ -387,26 +458,6 @@ export interface ReparentPageChildrenResponse {
 export interface ReparentPageChildrenRequest {
   /** @format uuid */
   parentId?: string | null;
-}
-
-export interface UnpublishPageConflict {
-  code: string;
-  message: string;
-  /** @format int32 */
-  totalPages: number;
-  pages: UnpublishPageReference[];
-  /** @format int32 */
-  totalMenus: number;
-  menus: UnpublishMenuReference[];
-}
-
-export interface UnpublishPageReference {
-  /** @format uuid */
-  pageId: string;
-  /** @format uuid */
-  pageVersionId: string;
-  path: string;
-  reason: string;
 }
 
 export interface UpdateCurrentPageVersionResponse {
@@ -456,14 +507,6 @@ export interface UpdatePageExistingBlock {
    * @min 0
    */
   sortOrder: number;
-}
-
-export interface ConflictResponse {
-  /** @format uuid */
-  id: string;
-  version: number;
-  /** @format date-time */
-  updatedAt: string;
 }
 
 export interface UpdatePageDetailsRequest {
@@ -881,13 +924,15 @@ export class HttpClient<SecurityDataType = unknown> {
       r.data = null as unknown as T;
       r.error = null as unknown as E;
 
-      // C4M: a JSON error body is read even when the success response has none.
+      // C4M: a JSON error body is read even when the success response has none, and a 204 has none to read.
       const bodyFormat: ResponseFormat | undefined =
-        responseFormat ||
-        (!response.ok &&
-        /\bjson\b/i.test(response.headers.get("Content-Type") ?? "")
-          ? "json"
-          : undefined);
+        response.status === 204
+          ? undefined
+          : responseFormat ||
+            (!response.ok &&
+            /\bjson\b/i.test(response.headers.get("Content-Type") ?? "")
+              ? "json"
+              : undefined);
       const data = !bodyFormat
         ? r
         : await response[bodyFormat]()
@@ -940,6 +985,67 @@ export class Api<
       }),
 
     /**
+     * @description The page keeps its versions as history, which /history and /pages/by-version still read, but none of them is Current. As /unpublish does, it's refused while the Current versions of published pages, or menus, link to the page; unlike /unpublish, published pages beneath it don't block, since a folder counts as their published ancestor.
+     *
+     * @tags Pages
+     * @name ConvertToFolder
+     * @summary Turns a page into a folder, unpublishing it while the pages beneath it stay published.
+     * @request POST:/pages/{id}/convert-to-folder
+     */
+    convertToFolder: (
+      id: string,
+      data: PagePublicationRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, ErrorResponse | void | UnpublishPageConflict>({
+        path: `/pages/${id}/convert-to-folder`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * @description Saves a version from the blocks and SEO, checked as POST /pages checks a new page's, and makes it Current. With publish, the default, the page is published in the same operation, as /publish would publish it. Without it, the conversion is refused while published pages sit beneath the folder, so a published page never sits beneath an unpublished one. The response is the page's new Current version.
+     *
+     * @tags Pages
+     * @name ConvertToPage
+     * @summary Turns a folder into a page with its first content.
+     * @request POST:/pages/{id}/convert-to-page
+     */
+    convertToPage: (
+      id: string,
+      data: ConvertToPageRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetPageResponse, ErrorResponse | ConflictResponse>({
+        path: `/pages/${id}/convert-to-page`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description A folder groups pages beneath its path without being a page itself. Its slug is part of its descendants' paths, and it counts as a published ancestor of the pages beneath it, but it has no content, SEO or publication state, it's never delivered, and nothing may link to it. GET /pages lists it; GET /pages/{id} answers 404 for it, since it has no content. The rules for the parent, slug, navigation menu and metadata are those of POST /pages.
+     *
+     * @tags Pages
+     * @name CreateFolder
+     * @summary Creates a folder.
+     * @request POST:/pages/folders
+     */
+    createFolder: (data: CreateFolderRequest, params: RequestParams = {}) =>
+      this.request<CreatePageResponse, void | ErrorResponse>({
+        path: `/pages/folders`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Creates a new page with the specified content blocks, optionally leaving its initial version as a draft.
      *
      * @tags Pages
@@ -958,7 +1064,7 @@ export class Api<
       }),
 
     /**
-     * @description Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, and creation/update dates.
+     * @description Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, kind, and creation/update dates. Folders are listed with pages unless a kind is given.
      *
      * @tags Pages
      * @name ListPages
@@ -1002,6 +1108,8 @@ export class Api<
         status?: ListPagesStatus;
         /** A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. {"source":{"system":"legacy-cms"}} lists the pages whose metadata has a source with that system. */
         metadata?: string | null;
+        /** Page or Folder: only that kind is listed. Without it, both are. */
+        kind?: PageKind | null;
       },
       params: RequestParams = {},
     ) =>
@@ -1014,7 +1122,7 @@ export class Api<
       }),
 
     /**
-     * @description Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version.
+     * @description Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version. A folder is never a page to read, so its ID answers 404, even with latest; GET /pages lists folders, and /history and by-version read the versions of a folder that was a page.
      *
      * @tags Pages
      * @name GetPage
@@ -1280,7 +1388,7 @@ export class Api<
       }),
 
     /**
-     * No description
+     * @description The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.
      *
      * @tags Pages
      * @name UpdatePageDetails
@@ -1302,7 +1410,7 @@ export class Api<
       }),
 
     /**
-     * @description Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token.
+     * @description Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.
      *
      * @tags Pages
      * @name UpdatePageMetadata

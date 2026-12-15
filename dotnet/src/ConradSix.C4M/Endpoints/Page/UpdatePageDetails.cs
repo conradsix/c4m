@@ -24,7 +24,13 @@ internal class UpdatePageDetails(CmsEngineDbContext ctx, ICmsChangeHandler chang
     {
         this.Put("/pages/{id}/details");
         this.Description(x => x.ProducesProblemFE(StatusCodes.Status404NotFound).Produces<ConflictResponse>(StatusCodes.Status409Conflict));
-        this.Summary(s => s.Summary = "Updates unversioned page details without creating a content version.");
+        this.Summary(s =>
+        {
+            s.Summary = "Updates unversioned page details without creating a content version.";
+            s.Description = "The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.";
+            s.Response<GetPageResponse>(StatusCodes.Status200OK, "The page's details were updated.");
+            s.Response(StatusCodes.Status204NoContent, "The folder's details were updated.");
+        });
     }
 
     public override async Task HandleAsync(UpdatePageDetailsRequest req, CancellationToken ct)
@@ -64,13 +70,16 @@ internal class UpdatePageDetails(CmsEngineDbContext ctx, ICmsChangeHandler chang
                 return;
             }
 
+            // Live pages, here or beneath, need published ancestors and see these details: the pages beneath take the
+            // slug and menu, even a folder's, which is never published itself.
+            var descendantPrefix = page.Path + "/";
+            var hasLivePages = await ctx.PageVersions.AnyAsync(
+                version => version.IsCurrent == true && version.Page.IsPublished &&
+                    (version.PageId == pageId || version.Page.Path.StartsWith(descendantPrefix)),
+                ct);
+
             if (page.ParentId != req.ParentId)
             {
-                var descendantPrefix = page.Path + "/";
-                var hasLivePages = await ctx.PageVersions.AnyAsync(
-                    version => version.IsCurrent == true && version.Page.IsPublished &&
-                        (version.PageId == pageId || version.Page.Path.StartsWith(descendantPrefix)),
-                    ct);
                 if (hasLivePages)
                 {
                     var unpublishedAncestors = await PagePublicationGuard.GetUnpublishedAncestorsAsync(ctx, req.ParentId, ct);
@@ -171,15 +180,24 @@ internal class UpdatePageDetails(CmsEngineDbContext ctx, ICmsChangeHandler chang
 
             await tx.CommitAsync(ct);
 
-            // A published page's path and title can appear in every other page's links.
-            if (page.IsPublished)
+            // A published page's path and title can appear in every other page's links, and the pages beneath it take
+            // its path and menu.
+            if (page.IsPublished || hasLivePages)
             {
                 await changeHandler.ContentChangedAsync();
             }
 
-            await ctx.Entry(page).ReloadAsync(ct);
-            var response = await pageQueryService.GetPageByIdLatestAsync(pageId, ct);
-            await this.Send.OkAsync(response!, ct);
+            if (page.Kind == PageKind.Folder)
+            {
+                await this.Send.NoContentAsync(ct);
+            }
+            else
+            {
+                await ctx.Entry(page).ReloadAsync(ct);
+                var response = await pageQueryService.GetPageByIdLatestAsync(pageId, ct);
+                await this.Send.OkAsync(response!, ct);
+            }
+
             logger.UpdatePageDetailsEnd(pageId, stopwatch.ElapsedMilliseconds);
         }
         catch (Exception ex)

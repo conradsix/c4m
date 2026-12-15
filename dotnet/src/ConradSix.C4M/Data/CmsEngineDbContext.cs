@@ -85,10 +85,21 @@ internal sealed class CmsEngineDbContext(DbContextOptions<CmsEngineDbContext> op
             {
                 t.HasCheckConstraint("ck_pages_archived_unpublished", "archived_at IS NULL OR NOT is_published");
                 t.HasCheckConstraint("ck_pages_metadata_object", "jsonb_typeof(metadata) = 'object'");
+                t.HasCheckConstraint("ck_pages_kind", "kind IN ('page', 'folder')");
+                t.HasCheckConstraint("ck_pages_folder_unpublished", "kind = 'page' OR NOT is_published");
             });
 
             e.Property(p => p.Metadata)
                 .HasDefaultValueSql("'{}'::jsonb");
+
+            // Stored as 'page' or 'folder'. The default makes the pages a database already has pages; the engine always
+            // writes the kind itself.
+            e.Property(p => p.Kind)
+                .HasConversion(
+                    kind => kind == PageKind.Folder ? "folder" : "page",
+                    kind => kind == "folder" ? PageKind.Folder : PageKind.Page)
+                .HasDefaultValue(PageKind.Page)
+                .ValueGeneratedNever();
 
             e.Property(p => p.Path)
                 .ValueGeneratedOnAddOrUpdate();

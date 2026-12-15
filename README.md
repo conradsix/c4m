@@ -100,6 +100,7 @@ await app.RunAsync();
 | Pages             | `/pages`, `/pages/{id}`, `/pages/{id}/details`, `/pages/{id}/metadata`, `/pages/{id}/path`, `/pages/path-availability` | editor   |
 | Page versions     | `/pages/by-version/{id}`, `/pages/{id}/history`                                                                        | editor   |
 | Page lifecycle    | `/pages/{id}/publish`, `/pages/{id}/unpublish`, `/pages/{id}/archive`, `/pages/{id}/reparent-children`                 | editor   |
+| Folders           | `/pages/folders`, `/pages/{id}/convert-to-page`, `/pages/{id}/convert-to-folder`                                       | editor   |
 | Block types       | `/block-types`, `/block-types/{id}`, `/block-types/by-name/{name}`                                                     | editor   |
 | Menu action types | `/menu-action-types`, `/menu-action-types/{id}`, `/menu-action-types/by-name/{name}`                                   | editor   |
 | Menus             | `/menus`, `/menus/{id}`, `/navigation-settings`                                                                        | editor   |
@@ -138,6 +139,21 @@ compact UTF-8 JSON. It belongs to the page, not its versions, and the engine nev
 - Editor endpoints return it, as `metadata` on `GetPageResponse` and `ListPagesResponseItem`. Delivery never does.
 - `GET /pages?metadata={"source":{"system":"legacy-cms"}}` lists the pages whose metadata contains that JSON object, as
   PostgreSQL's `@>` has it. It combines with the other filters and paging, and a GIN index serves it.
+
+### Folders
+
+A folder groups pages beneath a path that isn't a page itself. It's a page of another kind in the same tree: its slug is
+part of the paths beneath it, it counts as a published ancestor of the pages there, and they inherit its navigation
+menu. It has no content, SEO or publication state, it's never delivered, and nothing may link to it.
+
+- Create one with `POST /pages/folders` or `IPageService.CreateFolderAsync`, under a page's rules for the parent, slug,
+  menu and metadata. `GET /pages` lists folders with their `kind`, and `kind=Folder` or `kind=Page` lists one kind.
+  `GET /pages/{id}` answers 404 for a folder, and `/details` and `/metadata` change one as they do a page but answer
+  204.
+- `POST /pages/{id}/convert-to-page` gives a folder its first content and publishes it. With `publish: false` it becomes
+  a draft instead, which is refused while published pages sit beneath it.
+- `POST /pages/{id}/convert-to-folder` unpublishes a page while the pages beneath it stay published. As `/unpublish`
+  is, it's refused while published pages or menus link to the page. Its versions stay as history.
 
 ### Atomicity
 
@@ -226,7 +242,7 @@ services.AddC4M(c4m => c4m
 services.AddC4MTesting();
 ```
 
-- `C4MTestData` seeds block types and pages, and `ResetAsync` empties the engine's tables between tests.
+- `C4MTestData` seeds block types, pages and folders, and `ResetAsync` empties the engine's tables between tests.
 - `FakeAssetResolver` returns the images and files you add to it.
 - `RecordingChangeHandler` records the changes the engine reports.
 

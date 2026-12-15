@@ -18,3 +18,6 @@ public sealed record PageVersionSaved(Guid PageVersionId, bool Replayed) : PageV
 public sealed record PageVersionConflict(Guid? LatestPageVersionId) : PageVersionWriteResult;
 
 public sealed record PageVersionPageMissing : PageVersionWriteResult;
+
+// The page is a folder, which has no content until it becomes a page with IPageService.ConvertToPageAsync.
+public sealed record PageVersionPageIsFolder : PageVersionWriteResult;

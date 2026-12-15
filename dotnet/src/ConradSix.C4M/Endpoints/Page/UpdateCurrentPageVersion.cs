@@ -52,6 +52,13 @@ internal class UpdateCurrentPageVersion(IPageVersionServices pageVersionServices
                 return;
             }
 
+            if (page.Kind == PageKind.Folder)
+            {
+                this.AddError(FolderMessages.NoCurrentVersion(page.Id));
+                await this.Send.ErrorsAsync(cancellation: ct);
+                return;
+            }
+
             var publicationErrors = page.IsPublished
                 ? await pageVersionServices.ValidateForPublicationAsync(pageVersionId, ct)
                 : [];

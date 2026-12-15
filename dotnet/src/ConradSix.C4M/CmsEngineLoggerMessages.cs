@@ -125,6 +125,24 @@ internal static partial class CmsEngineLoggerMessages
         "Page metadata saved for {PageId} in {ElapsedMs:D} ms")]
     public static partial void UpdatePageMetadataEnd(this ILogger logger, Guid pageId, long elapsedMs);
 
+    [LoggerMessage(
+        EventIdStart + 15,
+        LogLevel.Information,
+        "CreateFolder completed: Folder {PageId} created with path {Path} in {ElapsedMs:D} ms")]
+    public static partial void CreateFolderEnd(this ILogger logger, Guid pageId, string path, long elapsedMs);
+
+    [LoggerMessage(
+        EventIdStart + 16,
+        LogLevel.Information,
+        "ConvertToPage completed for page {PageId} in {ElapsedMs:D} ms")]
+    public static partial void ConvertToPageEnd(this ILogger logger, Guid pageId, long elapsedMs);
+
+    [LoggerMessage(
+        EventIdStart + 17,
+        LogLevel.Information,
+        "ConvertToFolder completed for page {PageId} in {ElapsedMs:D} ms")]
+    public static partial void ConvertToFolderEnd(this ILogger logger, Guid pageId, long elapsedMs);
+
     // Block types and menu action types (11020-11029)
     [LoggerMessage(
         EventIdStart + 20,

@@ -24,6 +24,32 @@ ConradSix.C4M.CmsAsset.Url.get -> string!
 ConradSix.C4M.CmsAsset.Url.init -> void
 ConradSix.C4M.CmsAsset.Width.get -> int?
 ConradSix.C4M.CmsAsset.Width.init -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.ConvertToPageRequest!
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Blocks.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.CreatePageBlock!>!
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Blocks.init -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.ConvertToPageRequest(System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.CreatePageBlock!>! Blocks, uint Version, ConradSix.C4M.Endpoints.Page.PageSeoRequest? Seo = null, bool Publish = true) -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.CreatePageBlock!>! Blocks, out uint Version, out ConradSix.C4M.Endpoints.Page.PageSeoRequest? Seo, out bool Publish) -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Equals(ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? other) -> bool
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Publish.get -> bool
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Publish.init -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Seo.get -> ConradSix.C4M.Endpoints.Page.PageSeoRequest?
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Seo.init -> void
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Version.get -> uint
+ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Version.init -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.CreateFolderRequest!
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.CreateFolderRequest(System.Guid? ParentId, string! Slug, System.Guid? NavigationMenuId = null) -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Deconstruct(out System.Guid? ParentId, out string! Slug, out System.Guid? NavigationMenuId) -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Equals(ConradSix.C4M.Endpoints.Page.CreateFolderRequest? other) -> bool
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.NavigationMenuId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.NavigationMenuId.init -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.ParentId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.ParentId.init -> void
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Slug.get -> string!
+ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Slug.init -> void
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
@@ -55,10 +81,20 @@ ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.get -> string!
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Url.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Width.get -> int?
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Width.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesRequest.Kind.get -> ConradSix.C4M.PageKind?
+ConradSix.C4M.Endpoints.Page.ListPagesRequest.Kind.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.get -> string?
 ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Kind.get -> ConradSix.C4M.PageKind
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Kind.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.NavigationMenuId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.NavigationMenuId.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Version.get -> uint
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Version.init -> void
+ConradSix.C4M.Endpoints.Page.PageBreadcrumbItem.Kind.get -> ConradSix.C4M.PageKind
+ConradSix.C4M.Endpoints.Page.PageBreadcrumbItem.Kind.init -> void
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest!
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Metadata, out uint Version) -> void
@@ -70,21 +106,239 @@ ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.get -> uint
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.init -> void
 ConradSix.C4M.IAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
 ConradSix.C4M.NullAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
+ConradSix.C4M.PageKind
+ConradSix.C4M.PageKind.Folder = 1 -> ConradSix.C4M.PageKind
+ConradSix.C4M.PageKind.Page = 0 -> ConradSix.C4M.PageKind
+ConradSix.C4M.Services.CmsPage.Kind.get -> ConradSix.C4M.PageKind
+ConradSix.C4M.Services.CmsPage.Kind.init -> void
+ConradSix.C4M.Services.ConvertToFolderConflict
+ConradSix.C4M.Services.ConvertToFolderConflict.Conflict.get -> ConradSix.C4M.Endpoints.Page.UnpublishPageConflict!
+ConradSix.C4M.Services.ConvertToFolderConflict.Conflict.init -> void
+ConradSix.C4M.Services.ConvertToFolderConflict.ConvertToFolderConflict(ConradSix.C4M.Endpoints.Page.UnpublishPageConflict! Conflict) -> void
+ConradSix.C4M.Services.ConvertToFolderConflict.Deconstruct(out ConradSix.C4M.Endpoints.Page.UnpublishPageConflict! Conflict) -> void
+ConradSix.C4M.Services.ConvertToFolderConflict.Equals(ConradSix.C4M.Services.ConvertToFolderConflict? other) -> bool
+ConradSix.C4M.Services.ConvertToFolderMissing
+ConradSix.C4M.Services.ConvertToFolderMissing.ConvertToFolderMissing() -> void
+ConradSix.C4M.Services.ConvertToFolderMissing.Equals(ConradSix.C4M.Services.ConvertToFolderMissing? other) -> bool
+ConradSix.C4M.Services.ConvertToFolderNotPage
+ConradSix.C4M.Services.ConvertToFolderNotPage.ConvertToFolderNotPage() -> void
+ConradSix.C4M.Services.ConvertToFolderNotPage.Equals(ConradSix.C4M.Services.ConvertToFolderNotPage? other) -> bool
+ConradSix.C4M.Services.ConvertToFolderResult
+ConradSix.C4M.Services.ConvertToFolderResult.ConvertToFolderResult() -> void
+ConradSix.C4M.Services.ConvertToFolderResult.ConvertToFolderResult(ConradSix.C4M.Services.ConvertToFolderResult! original) -> void
+ConradSix.C4M.Services.ConvertToPageConflict
+ConradSix.C4M.Services.ConvertToPageConflict.Conflict.get -> ConradSix.C4M.Model.ConflictResponse!
+ConradSix.C4M.Services.ConvertToPageConflict.Conflict.init -> void
+ConradSix.C4M.Services.ConvertToPageConflict.ConvertToPageConflict(ConradSix.C4M.Model.ConflictResponse! Conflict) -> void
+ConradSix.C4M.Services.ConvertToPageConflict.Deconstruct(out ConradSix.C4M.Model.ConflictResponse! Conflict) -> void
+ConradSix.C4M.Services.ConvertToPageConflict.Equals(ConradSix.C4M.Services.ConvertToPageConflict? other) -> bool
+ConradSix.C4M.Services.ConvertToPageInvalid
+ConradSix.C4M.Services.ConvertToPageInvalid.ConvertToPageInvalid(System.Collections.Generic.IReadOnlyList<string!>! Errors) -> void
+ConradSix.C4M.Services.ConvertToPageInvalid.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Errors) -> void
+ConradSix.C4M.Services.ConvertToPageInvalid.Equals(ConradSix.C4M.Services.ConvertToPageInvalid? other) -> bool
+ConradSix.C4M.Services.ConvertToPageInvalid.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ConradSix.C4M.Services.ConvertToPageInvalid.Errors.init -> void
+ConradSix.C4M.Services.ConvertToPageMissing
+ConradSix.C4M.Services.ConvertToPageMissing.ConvertToPageMissing() -> void
+ConradSix.C4M.Services.ConvertToPageMissing.Equals(ConradSix.C4M.Services.ConvertToPageMissing? other) -> bool
+ConradSix.C4M.Services.ConvertToPageNotFolder
+ConradSix.C4M.Services.ConvertToPageNotFolder.ConvertToPageNotFolder() -> void
+ConradSix.C4M.Services.ConvertToPageNotFolder.Equals(ConradSix.C4M.Services.ConvertToPageNotFolder? other) -> bool
+ConradSix.C4M.Services.ConvertToPageResult
+ConradSix.C4M.Services.ConvertToPageResult.ConvertToPageResult() -> void
+ConradSix.C4M.Services.ConvertToPageResult.ConvertToPageResult(ConradSix.C4M.Services.ConvertToPageResult! original) -> void
+ConradSix.C4M.Services.ConvertedToFolder
+ConradSix.C4M.Services.ConvertedToFolder.ConvertedToFolder(string! Path, bool WasPublished) -> void
+ConradSix.C4M.Services.ConvertedToFolder.Deconstruct(out string! Path, out bool WasPublished) -> void
+ConradSix.C4M.Services.ConvertedToFolder.Equals(ConradSix.C4M.Services.ConvertedToFolder? other) -> bool
+ConradSix.C4M.Services.ConvertedToFolder.Path.get -> string!
+ConradSix.C4M.Services.ConvertedToFolder.Path.init -> void
+ConradSix.C4M.Services.ConvertedToFolder.WasPublished.get -> bool
+ConradSix.C4M.Services.ConvertedToFolder.WasPublished.init -> void
+ConradSix.C4M.Services.ConvertedToPage
+ConradSix.C4M.Services.ConvertedToPage.ConvertedToPage(System.Guid PageVersionId, string! Path, bool Published) -> void
+ConradSix.C4M.Services.ConvertedToPage.Deconstruct(out System.Guid PageVersionId, out string! Path, out bool Published) -> void
+ConradSix.C4M.Services.ConvertedToPage.Equals(ConradSix.C4M.Services.ConvertedToPage? other) -> bool
+ConradSix.C4M.Services.ConvertedToPage.PageVersionId.get -> System.Guid
+ConradSix.C4M.Services.ConvertedToPage.PageVersionId.init -> void
+ConradSix.C4M.Services.ConvertedToPage.Path.get -> string!
+ConradSix.C4M.Services.ConvertedToPage.Path.init -> void
+ConradSix.C4M.Services.ConvertedToPage.Published.get -> bool
+ConradSix.C4M.Services.ConvertedToPage.Published.init -> void
+ConradSix.C4M.Services.FolderCreated
+ConradSix.C4M.Services.FolderCreated.Deconstruct(out System.Guid PageId, out string! Path, out bool Replayed) -> void
+ConradSix.C4M.Services.FolderCreated.Equals(ConradSix.C4M.Services.FolderCreated? other) -> bool
+ConradSix.C4M.Services.FolderCreated.FolderCreated(System.Guid PageId, string! Path, bool Replayed) -> void
+ConradSix.C4M.Services.FolderCreated.PageId.get -> System.Guid
+ConradSix.C4M.Services.FolderCreated.PageId.init -> void
+ConradSix.C4M.Services.FolderCreated.Path.get -> string!
+ConradSix.C4M.Services.FolderCreated.Path.init -> void
+ConradSix.C4M.Services.FolderCreated.Replayed.get -> bool
+ConradSix.C4M.Services.FolderCreated.Replayed.init -> void
+ConradSix.C4M.Services.IPageService.ConvertToFolderAsync(System.Guid pageId, System.Guid? expectedCurrentPageVersionId, bool expectedIsPublished, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ConradSix.C4M.Services.ConvertToFolderResult!>!
+ConradSix.C4M.Services.IPageService.ConvertToPageAsync(System.Guid pageId, ConradSix.C4M.Services.PageConversion! page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ConradSix.C4M.Services.ConvertToPageResult!>!
+ConradSix.C4M.Services.IPageService.CreateFolderAsync(ConradSix.C4M.Services.NewFolder! folder, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ConradSix.C4M.Services.CreatePageResult!>!
+ConradSix.C4M.Services.Model.PageVersionPageIsFolder
+ConradSix.C4M.Services.Model.PageVersionPageIsFolder.Equals(ConradSix.C4M.Services.Model.PageVersionPageIsFolder? other) -> bool
+ConradSix.C4M.Services.Model.PageVersionPageIsFolder.PageVersionPageIsFolder() -> void
+ConradSix.C4M.Services.NewFolder
+ConradSix.C4M.Services.NewFolder.<Clone>$() -> ConradSix.C4M.Services.NewFolder!
+ConradSix.C4M.Services.NewFolder.Deconstruct(out System.Guid? PageId, out System.Guid? ParentId, out System.Guid? NavigationMenuId, out string! Slug) -> void
+ConradSix.C4M.Services.NewFolder.Equals(ConradSix.C4M.Services.NewFolder? other) -> bool
+ConradSix.C4M.Services.NewFolder.NavigationMenuId.get -> System.Guid?
+ConradSix.C4M.Services.NewFolder.NavigationMenuId.init -> void
+ConradSix.C4M.Services.NewFolder.NewFolder(System.Guid? PageId, System.Guid? ParentId, System.Guid? NavigationMenuId, string! Slug) -> void
+ConradSix.C4M.Services.NewFolder.PageId.get -> System.Guid?
+ConradSix.C4M.Services.NewFolder.PageId.init -> void
+ConradSix.C4M.Services.NewFolder.PageMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
+ConradSix.C4M.Services.NewFolder.PageMetadata.init -> void
+ConradSix.C4M.Services.NewFolder.ParentId.get -> System.Guid?
+ConradSix.C4M.Services.NewFolder.ParentId.init -> void
+ConradSix.C4M.Services.NewFolder.Slug.get -> string!
+ConradSix.C4M.Services.NewFolder.Slug.init -> void
 ConradSix.C4M.Services.NewPage.PageMetadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Services.NewPage.PageMetadata.init -> void
+ConradSix.C4M.Services.PageConversion
+ConradSix.C4M.Services.PageConversion.<Clone>$() -> ConradSix.C4M.Services.PageConversion!
+ConradSix.C4M.Services.PageConversion.Blocks.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Services.Model.PageBlock!>!
+ConradSix.C4M.Services.PageConversion.Blocks.init -> void
+ConradSix.C4M.Services.PageConversion.Deconstruct(out uint Version, out System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Services.Model.PageBlock!>! Blocks, out ConradSix.C4M.Services.Model.PageVersionMetadata! Metadata, out bool Publish) -> void
+ConradSix.C4M.Services.PageConversion.Equals(ConradSix.C4M.Services.PageConversion? other) -> bool
+ConradSix.C4M.Services.PageConversion.Metadata.get -> ConradSix.C4M.Services.Model.PageVersionMetadata!
+ConradSix.C4M.Services.PageConversion.Metadata.init -> void
+ConradSix.C4M.Services.PageConversion.PageConversion(uint Version, System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Services.Model.PageBlock!>! Blocks, ConradSix.C4M.Services.Model.PageVersionMetadata! Metadata, bool Publish = true) -> void
+ConradSix.C4M.Services.PageConversion.Publish.get -> bool
+ConradSix.C4M.Services.PageConversion.Publish.init -> void
+ConradSix.C4M.Services.PageConversion.Version.get -> uint
+ConradSix.C4M.Services.PageConversion.Version.init -> void
+abstract ConradSix.C4M.Services.ConvertToFolderResult.<Clone>$() -> ConradSix.C4M.Services.ConvertToFolderResult!
+abstract ConradSix.C4M.Services.ConvertToPageResult.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageResult!
 const ConradSix.C4M.CmsReferenceKinds.Asset = "asset-ref" -> string!
 override ConradSix.C4M.CmsAsset.Equals(object? obj) -> bool
 override ConradSix.C4M.CmsAsset.GetHashCode() -> int
 override ConradSix.C4M.CmsAsset.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.CreateFolderRequest.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.CreateFolderRequest.ToString() -> string!
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Equals(object? obj) -> bool
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.GetHashCode() -> int
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.ToString() -> string!
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Equals(object? obj) -> bool
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.GetHashCode() -> int
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToFolderConflict.<Clone>$() -> ConradSix.C4M.Services.ConvertToFolderConflict!
+override ConradSix.C4M.Services.ConvertToFolderConflict.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToFolderConflict.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToFolderConflict.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToFolderMissing.<Clone>$() -> ConradSix.C4M.Services.ConvertToFolderMissing!
+override ConradSix.C4M.Services.ConvertToFolderMissing.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToFolderMissing.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToFolderMissing.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToFolderNotPage.<Clone>$() -> ConradSix.C4M.Services.ConvertToFolderNotPage!
+override ConradSix.C4M.Services.ConvertToFolderNotPage.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToFolderNotPage.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToFolderNotPage.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToFolderResult.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToFolderResult.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToFolderResult.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToPageConflict.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageConflict!
+override ConradSix.C4M.Services.ConvertToPageConflict.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToPageConflict.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToPageConflict.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToPageInvalid.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageInvalid!
+override ConradSix.C4M.Services.ConvertToPageInvalid.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToPageInvalid.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToPageInvalid.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToPageMissing.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageMissing!
+override ConradSix.C4M.Services.ConvertToPageMissing.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToPageMissing.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToPageMissing.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToPageNotFolder.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageNotFolder!
+override ConradSix.C4M.Services.ConvertToPageNotFolder.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToPageNotFolder.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToPageNotFolder.ToString() -> string!
+override ConradSix.C4M.Services.ConvertToPageResult.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertToPageResult.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertToPageResult.ToString() -> string!
+override ConradSix.C4M.Services.ConvertedToFolder.<Clone>$() -> ConradSix.C4M.Services.ConvertedToFolder!
+override ConradSix.C4M.Services.ConvertedToFolder.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertedToFolder.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertedToFolder.ToString() -> string!
+override ConradSix.C4M.Services.ConvertedToPage.<Clone>$() -> ConradSix.C4M.Services.ConvertedToPage!
+override ConradSix.C4M.Services.ConvertedToPage.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.ConvertedToPage.GetHashCode() -> int
+override ConradSix.C4M.Services.ConvertedToPage.ToString() -> string!
+override ConradSix.C4M.Services.FolderCreated.<Clone>$() -> ConradSix.C4M.Services.FolderCreated!
+override ConradSix.C4M.Services.FolderCreated.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.FolderCreated.GetHashCode() -> int
+override ConradSix.C4M.Services.FolderCreated.ToString() -> string!
+override ConradSix.C4M.Services.Model.PageVersionPageIsFolder.<Clone>$() -> ConradSix.C4M.Services.Model.PageVersionPageIsFolder!
+override ConradSix.C4M.Services.Model.PageVersionPageIsFolder.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.Model.PageVersionPageIsFolder.GetHashCode() -> int
+override ConradSix.C4M.Services.Model.PageVersionPageIsFolder.ToString() -> string!
+override ConradSix.C4M.Services.NewFolder.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.NewFolder.GetHashCode() -> int
+override ConradSix.C4M.Services.NewFolder.ToString() -> string!
+override ConradSix.C4M.Services.PageConversion.Equals(object? obj) -> bool
+override ConradSix.C4M.Services.PageConversion.GetHashCode() -> int
+override ConradSix.C4M.Services.PageConversion.ToString() -> string!
+override sealed ConradSix.C4M.Services.ConvertToFolderConflict.Equals(ConradSix.C4M.Services.ConvertToFolderResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToFolderMissing.Equals(ConradSix.C4M.Services.ConvertToFolderResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToFolderNotPage.Equals(ConradSix.C4M.Services.ConvertToFolderResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToPageConflict.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToPageInvalid.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToPageMissing.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertToPageNotFolder.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertedToFolder.Equals(ConradSix.C4M.Services.ConvertToFolderResult? other) -> bool
+override sealed ConradSix.C4M.Services.ConvertedToPage.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+override sealed ConradSix.C4M.Services.FolderCreated.Equals(ConradSix.C4M.Services.CreatePageResult? other) -> bool
+override sealed ConradSix.C4M.Services.Model.PageVersionPageIsFolder.Equals(ConradSix.C4M.Services.Model.PageVersionWriteResult? other) -> bool
 static ConradSix.C4M.CmsAsset.operator !=(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
 static ConradSix.C4M.CmsAsset.operator ==(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
+static ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.operator !=(ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? left, ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? right) -> bool
+static ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.operator ==(ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? left, ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? right) -> bool
+static ConradSix.C4M.Endpoints.Page.CreateFolderRequest.operator !=(ConradSix.C4M.Endpoints.Page.CreateFolderRequest? left, ConradSix.C4M.Endpoints.Page.CreateFolderRequest? right) -> bool
+static ConradSix.C4M.Endpoints.Page.CreateFolderRequest.operator ==(ConradSix.C4M.Endpoints.Page.CreateFolderRequest? left, ConradSix.C4M.Endpoints.Page.CreateFolderRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator !=(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
 static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator ==(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator !=(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator ==(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderConflict.operator !=(ConradSix.C4M.Services.ConvertToFolderConflict? left, ConradSix.C4M.Services.ConvertToFolderConflict? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderConflict.operator ==(ConradSix.C4M.Services.ConvertToFolderConflict? left, ConradSix.C4M.Services.ConvertToFolderConflict? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderMissing.operator !=(ConradSix.C4M.Services.ConvertToFolderMissing? left, ConradSix.C4M.Services.ConvertToFolderMissing? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderMissing.operator ==(ConradSix.C4M.Services.ConvertToFolderMissing? left, ConradSix.C4M.Services.ConvertToFolderMissing? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderNotPage.operator !=(ConradSix.C4M.Services.ConvertToFolderNotPage? left, ConradSix.C4M.Services.ConvertToFolderNotPage? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderNotPage.operator ==(ConradSix.C4M.Services.ConvertToFolderNotPage? left, ConradSix.C4M.Services.ConvertToFolderNotPage? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderResult.operator !=(ConradSix.C4M.Services.ConvertToFolderResult? left, ConradSix.C4M.Services.ConvertToFolderResult? right) -> bool
+static ConradSix.C4M.Services.ConvertToFolderResult.operator ==(ConradSix.C4M.Services.ConvertToFolderResult? left, ConradSix.C4M.Services.ConvertToFolderResult? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageConflict.operator !=(ConradSix.C4M.Services.ConvertToPageConflict? left, ConradSix.C4M.Services.ConvertToPageConflict? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageConflict.operator ==(ConradSix.C4M.Services.ConvertToPageConflict? left, ConradSix.C4M.Services.ConvertToPageConflict? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageInvalid.operator !=(ConradSix.C4M.Services.ConvertToPageInvalid? left, ConradSix.C4M.Services.ConvertToPageInvalid? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageInvalid.operator ==(ConradSix.C4M.Services.ConvertToPageInvalid? left, ConradSix.C4M.Services.ConvertToPageInvalid? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageMissing.operator !=(ConradSix.C4M.Services.ConvertToPageMissing? left, ConradSix.C4M.Services.ConvertToPageMissing? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageMissing.operator ==(ConradSix.C4M.Services.ConvertToPageMissing? left, ConradSix.C4M.Services.ConvertToPageMissing? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageNotFolder.operator !=(ConradSix.C4M.Services.ConvertToPageNotFolder? left, ConradSix.C4M.Services.ConvertToPageNotFolder? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageNotFolder.operator ==(ConradSix.C4M.Services.ConvertToPageNotFolder? left, ConradSix.C4M.Services.ConvertToPageNotFolder? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageResult.operator !=(ConradSix.C4M.Services.ConvertToPageResult? left, ConradSix.C4M.Services.ConvertToPageResult? right) -> bool
+static ConradSix.C4M.Services.ConvertToPageResult.operator ==(ConradSix.C4M.Services.ConvertToPageResult? left, ConradSix.C4M.Services.ConvertToPageResult? right) -> bool
+static ConradSix.C4M.Services.ConvertedToFolder.operator !=(ConradSix.C4M.Services.ConvertedToFolder? left, ConradSix.C4M.Services.ConvertedToFolder? right) -> bool
+static ConradSix.C4M.Services.ConvertedToFolder.operator ==(ConradSix.C4M.Services.ConvertedToFolder? left, ConradSix.C4M.Services.ConvertedToFolder? right) -> bool
+static ConradSix.C4M.Services.ConvertedToPage.operator !=(ConradSix.C4M.Services.ConvertedToPage? left, ConradSix.C4M.Services.ConvertedToPage? right) -> bool
+static ConradSix.C4M.Services.ConvertedToPage.operator ==(ConradSix.C4M.Services.ConvertedToPage? left, ConradSix.C4M.Services.ConvertedToPage? right) -> bool
+static ConradSix.C4M.Services.FolderCreated.operator !=(ConradSix.C4M.Services.FolderCreated? left, ConradSix.C4M.Services.FolderCreated? right) -> bool
+static ConradSix.C4M.Services.FolderCreated.operator ==(ConradSix.C4M.Services.FolderCreated? left, ConradSix.C4M.Services.FolderCreated? right) -> bool
+static ConradSix.C4M.Services.Model.PageVersionPageIsFolder.operator !=(ConradSix.C4M.Services.Model.PageVersionPageIsFolder? left, ConradSix.C4M.Services.Model.PageVersionPageIsFolder? right) -> bool
+static ConradSix.C4M.Services.Model.PageVersionPageIsFolder.operator ==(ConradSix.C4M.Services.Model.PageVersionPageIsFolder? left, ConradSix.C4M.Services.Model.PageVersionPageIsFolder? right) -> bool
+static ConradSix.C4M.Services.NewFolder.operator !=(ConradSix.C4M.Services.NewFolder? left, ConradSix.C4M.Services.NewFolder? right) -> bool
+static ConradSix.C4M.Services.NewFolder.operator ==(ConradSix.C4M.Services.NewFolder? left, ConradSix.C4M.Services.NewFolder? right) -> bool
+static ConradSix.C4M.Services.PageConversion.operator !=(ConradSix.C4M.Services.PageConversion? left, ConradSix.C4M.Services.PageConversion? right) -> bool
+static ConradSix.C4M.Services.PageConversion.operator ==(ConradSix.C4M.Services.PageConversion? left, ConradSix.C4M.Services.PageConversion? right) -> bool
+virtual ConradSix.C4M.Services.ConvertToFolderResult.EqualityContract.get -> System.Type!
+virtual ConradSix.C4M.Services.ConvertToFolderResult.Equals(ConradSix.C4M.Services.ConvertToFolderResult? other) -> bool
+virtual ConradSix.C4M.Services.ConvertToFolderResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual ConradSix.C4M.Services.ConvertToPageResult.EqualityContract.get -> System.Type!
+virtual ConradSix.C4M.Services.ConvertToPageResult.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
+virtual ConradSix.C4M.Services.ConvertToPageResult.PrintMembers(System.Text.StringBuilder! builder) -> bool

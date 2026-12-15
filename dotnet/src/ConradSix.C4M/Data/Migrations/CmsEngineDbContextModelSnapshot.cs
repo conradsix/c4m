@@ -372,6 +372,12 @@ namespace ConradSix.C4M.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_published");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasDefaultValue("page")
+                        .HasColumnName("kind");
+
                     b.Property<string>("Metadata")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -439,6 +445,10 @@ namespace ConradSix.C4M.Data.Migrations
                     b.ToTable("pages", "cms", t =>
                         {
                             t.HasCheckConstraint("ck_pages_archived_unpublished", "archived_at IS NULL OR NOT is_published");
+
+                            t.HasCheckConstraint("ck_pages_folder_unpublished", "kind = 'page' OR NOT is_published");
+
+                            t.HasCheckConstraint("ck_pages_kind", "kind IN ('page', 'folder')");
 
                             t.HasCheckConstraint("ck_pages_metadata_object", "jsonb_typeof(metadata) = 'object'");
                         });

@@ -26,10 +26,11 @@ internal class ListPages(IPageQueryService pageQueryService, ICmsPageReader read
         this.Summary(s =>
         {
             s.Summary = "Lists pages with pagination, sorting, and filtering.";
-            s.Description = "Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, and creation/update dates.";
+            s.Description = "Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, kind, and creation/update dates. Folders are listed with pages unless a kind is given.";
             s.Response<ListPagesResponse>(StatusCodes.Status200OK, "Pages were successfully retrieved.");
             s.Response(StatusCodes.Status400BadRequest, "The request is invalid.");
             s.RequestParam(r => r.Metadata, "A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. {\"source\":{\"system\":\"legacy-cms\"}} lists the pages whose metadata has a source with that system.");
+            s.RequestParam(r => r.Kind, "Page or Folder: only that kind is listed. Without it, both are.");
         });
     }
 
@@ -82,6 +83,8 @@ internal class ListPagesRequestValidator : Validator<ListPagesRequest>
     public ListPagesRequestValidator()
     {
         this.RuleFor(r => r.Status).IsInEnum();
+
+        this.RuleFor(r => r.Kind).IsInEnum();
 
         this.RuleFor(r => r.Limit)
             .InclusiveBetween(1, 100);
@@ -154,6 +157,9 @@ public record ListPagesRequest(
     // A JSON object: only pages whose metadata contains it are listed, as PostgreSQL's jsonb @> has it. For example,
     // {"source":{"system":"legacy-cms"}} lists the pages whose metadata has a source with that system.
     public string? Metadata { get; init; }
+
+    // Only pages, or only folders. Without it, both are listed.
+    public PageKind? Kind { get; init; }
 }
 
 public record ListPagesResponse(
@@ -179,6 +185,16 @@ public record ListPagesResponseItem(
 {
     // The host's metadata for the page.
     public IReadOnlyDictionary<string, JsonElement> Metadata { get; init; } = ReadOnlyDictionary<string, JsonElement>.Empty;
+
+    // A folder has no Current version and is never published. One that was a page keeps that page's versions, which
+    // VersionCount counts.
+    public PageKind Kind { get; init; }
+
+    // The page's version token, for /details, /metadata and the conversions.
+    public uint Version { get; init; }
+
+    // The menu set on the page itself, which the pages beneath it inherit unless they set their own.
+    public Guid? NavigationMenuId { get; init; }
 }
 
 #pragma warning disable SA1201 // Elements should appear in the correct order

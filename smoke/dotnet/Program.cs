@@ -30,6 +30,17 @@ await using (var first = CreateHost())
     page = await data.AddPageAsync("package-consumer", published: true, withVersion: true);
     await CheckPageAsync(first);
 
+    // A folder is never delivered, but a published page beneath it is.
+    var folder = await data.AddFolderAsync("package-folder");
+    await data.AddPageAsync("guide", folder.Id, published: true, withVersion: true);
+    using (var client = first.GetTestClient())
+    {
+        using var beneath = await client.GetAsync("/pages/by-path?path=/package-folder/guide");
+        Require(beneath.StatusCode == HttpStatusCode.OK, "A published page beneath a folder was not delivered.");
+        using var folderPath = await client.GetAsync("/pages/by-path?path=/package-folder");
+        Require(folderPath.StatusCode == HttpStatusCode.NotFound, "A folder was delivered.");
+    }
+
     var assets = first.Services.GetRequiredService<FakeAssetResolver>();
     var image = assets.Add();
     var resolved = await first.Services.GetRequiredService<IAssetResolver>()
@@ -74,7 +85,7 @@ await using var history = new NpgsqlCommand(
     SELECT string_agg(migration_id, ',' ORDER BY migration_id) FROM cms."__EFMigrationsHistory"
     """, connection);
 Require(
-    (string?)await history.ExecuteScalarAsync() == "20261029180539_InitialCreate,20261214140915_PageMetadata",
+    (string?)await history.ExecuteScalarAsync() == "20261029180539_InitialCreate,20261214140915_PageMetadata,20261215142534_PageFolders",
     "The packaged migration history changed.");
 Console.WriteLine($"Installed C4M packages passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}.");
 

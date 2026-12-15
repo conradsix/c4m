@@ -58,26 +58,7 @@ internal sealed class UnpublishPage(CmsEngineDbContext ctx, ICmsChangeHandler ch
                 return;
             }
 
-            var path = page.Path;
-            var descendantsPrefix = path + "/";
-            var referencingVersions = ctx.PageVersions.Where(version => version.IsCurrent == true && version.Page.IsPublished && version.PageId != pageId &&
-                (version.Page.Path.StartsWith(descendantsPrefix) || version.VersionBlocks.Any(block =>
-                    block.PageBlock.References.Any(reference => reference.Kind == CmsReferenceKinds.Page && reference.TargetId == pageId))));
-            var pageCount = await referencingVersions.CountAsync(ct);
-            var pages = await referencingVersions.OrderBy(version => version.Page.Path).ThenBy(version => version.PageId)
-                .Take(3)
-                .Select(version => new UnpublishPageReference(
-                    version.PageId,
-                    version.Id,
-                    version.Page.Path,
-                    version.Page.Path.StartsWith(descendantsPrefix)
-                        ? "Published descendant (breadcrumb link)"
-                        : "Link in " + version.VersionBlocks
-                            .Where(block => block.PageBlock.References.Any(reference => reference.Kind == CmsReferenceKinds.Page && reference.TargetId == pageId))
-                            .OrderBy(block => block.SortOrder).ThenBy(block => block.PageBlockId)
-                            .Select(block => block.PageBlock.BlockType.Name).First() + " block"))
-                .ToArrayAsync(ct);
-
+            var (pageCount, pages) = await PagePublicationGuard.GetReferencingPagesAsync(ctx, pageId, page.Path, descendantsBlock: true, ct);
             var (menuCount, menus) = await PagePublicationGuard.GetReferencingMenusAsync(ctx, pageId, ct);
             if (pageCount > 0 || menuCount > 0)
             {

@@ -73,6 +73,27 @@ public sealed class C4MTestData(IServiceScopeFactory scopes)
         return new C4MTestPage(page.Id, page.Slug, page.Path, version?.Id);
     }
 
+    // Adds a folder directly: a page of the folder kind, with no versions, whose slug is part of the paths beneath it.
+    public async Task<C4MTestPage> AddFolderAsync(
+        string slug,
+        Guid? parentId = null,
+        DateTimeOffset? archivedAt = null,
+        Guid? id = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var ctx = scope.ServiceProvider.GetRequiredService<CmsEngineDbContext>();
+        var folder = new PageEntity { Slug = slug, ParentId = parentId, ArchivedAt = archivedAt, Kind = PageKind.Folder };
+        if (id is { } folderId)
+        {
+            folder.Id = folderId;
+        }
+
+        ctx.Pages.Add(folder);
+        await ctx.SaveChangesAsync(cancellationToken);
+        return new C4MTestPage(folder.Id, folder.Slug, folder.Path, CurrentVersionId: null);
+    }
+
     // Changes a page's slug, and so its path and its descendants' paths.
     public async Task RenamePageAsync(Guid pageId, string slug, CancellationToken cancellationToken = default)
     {

@@ -24,6 +24,10 @@ internal sealed class PageEntity : EntityBase
 
     public Guid? NavigationMenuId { get; set; }
 
+    // A folder is never published and has no Current version. One that was a page keeps that page's versions as
+    // history.
+    public PageKind Kind { get; set; }
+
     public bool IsPublished { get; set; }
 
     public DateTimeOffset? ArchivedAt { get; set; }

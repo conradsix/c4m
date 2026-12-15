@@ -31,8 +31,9 @@ internal sealed class UpdatePageMetadata(CmsEngineDbContext ctx, IPageQueryServi
         this.Summary(s =>
         {
             s.Summary = "Replaces a page's metadata without creating a content version.";
-            s.Description = "Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token.";
+            s.Description = "Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.";
             s.Response<GetPageResponse>(StatusCodes.Status200OK, "The metadata was replaced.");
+            s.Response(StatusCodes.Status204NoContent, "The folder's metadata was replaced.");
             s.Response(StatusCodes.Status400BadRequest, "The metadata isn't a JSON object of at most 8 KB.");
             s.Response(StatusCodes.Status404NotFound, "The page was not found or is archived.");
             s.Response<ConflictResponse>(StatusCodes.Status409Conflict, "The page has changed since the version given.");
@@ -81,9 +82,17 @@ internal sealed class UpdatePageMetadata(CmsEngineDbContext ctx, IPageQueryServi
                 return;
             }
 
-            await ctx.Entry(page).ReloadAsync(ct);
-            var response = await pageQueryService.GetPageByIdLatestAsync(pageId, ct);
-            await this.Send.OkAsync(response!, ct);
+            if (page.Kind == PageKind.Folder)
+            {
+                await this.Send.NoContentAsync(ct);
+            }
+            else
+            {
+                await ctx.Entry(page).ReloadAsync(ct);
+                var response = await pageQueryService.GetPageByIdLatestAsync(pageId, ct);
+                await this.Send.OkAsync(response!, ct);
+            }
+
             logger.UpdatePageMetadataEnd(pageId, stopwatch.ElapsedMilliseconds);
         }
         catch (Exception ex)

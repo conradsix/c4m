@@ -17,7 +17,7 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 
 // The engine on its own: a slim web host with only the engine's endpoints, over a database built by the engine's
-// migrations alone, as a new host would have it. Hooks are the Testing package's fakes.
+// migrations alone, as a new host would have it. Hooks are the Testing package's fakes, or stand-ins for a host's.
 public sealed class C4MAppFixture : IAsyncLifetime
 {
     // Root segments the engine refuses for pages, standing in for a host's own routes.
@@ -67,6 +67,7 @@ public sealed class C4MAppFixture : IAsyncLifetime
                 .UseFakeAssetResolver()
                 .UseRecordingChangeHandler()
                 .UseLinkedPageImageSelector<FirstImageSelector>()
+                .AddPublicationRule<RefusedTitleRule>()
                 .ConfigureOptions(options =>
                 {
                     options.ReservedRootSegments.UnionWith(ReservedRootSegments);

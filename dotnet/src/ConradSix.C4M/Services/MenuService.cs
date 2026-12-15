@@ -98,6 +98,7 @@ internal class MenuService(CmsEngineDbContext ctx, BlockReferenceIndexer referen
             {
                 page.Id,
                 page.Path,
+                page.Kind,
                 page.IsPublished,
                 page.ArchivedAt,
                 HasCurrent = page.Versions.Any(version => version.IsCurrent == true),
@@ -112,6 +113,10 @@ internal class MenuService(CmsEngineDbContext ctx, BlockReferenceIndexer referen
             else if (page.ArchivedAt.HasValue)
             {
                 errors.Add($"Menu item '{itemPath}' references archived page '{page.Path}'. Choose another page or remove the item.");
+            }
+            else if (page.Kind == PageKind.Folder)
+            {
+                errors.Add($"Menu item '{itemPath}' references folder '{page.Path}', which isn't a page. Choose a page or remove the item.");
             }
             else if (!page.IsPublished || !page.HasCurrent)
             {

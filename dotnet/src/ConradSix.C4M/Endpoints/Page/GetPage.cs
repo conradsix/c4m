@@ -24,9 +24,9 @@ internal class GetPage(IPageQueryService pageQueryService, ILogger<GetPage> logg
         this.Summary(s =>
         {
             s.Summary = "Gets a page by ID.";
-            s.Description = "Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version.";
+            s.Description = "Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version. A folder is never a page to read, so its ID answers 404, even with latest; GET /pages lists folders, and /history and by-version read the versions of a folder that was a page.";
             s.Response<GetPageResponse>(StatusCodes.Status200OK, "Page was successfully retrieved.");
-            s.Response(StatusCodes.Status404NotFound, "The page was not found or the specified version does not exist.");
+            s.Response(StatusCodes.Status404NotFound, "The page was not found, is a folder, or the specified version does not exist.");
         });
     }
 
@@ -75,7 +75,11 @@ public sealed record GetPageRequest(bool Latest = false, bool IncludeBreadcrumbs
 public sealed record PageBreadcrumbItem(
     Guid PageId,
     string Slug,
-    string Path);
+    string Path)
+{
+    // A folder's path is never delivered, so a breadcrumb for one has nothing to link to.
+    public PageKind Kind { get; init; }
+}
 
 public sealed record GetPageResponse(
     Guid PageId,

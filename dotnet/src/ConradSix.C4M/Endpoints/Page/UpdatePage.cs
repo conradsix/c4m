@@ -72,6 +72,13 @@ internal class UpdatePage(IPageVersionServices pageVersionServices, ILogger<Upda
                 return;
             }
 
+            if (result is PageVersionPageIsFolder)
+            {
+                this.AddError(FolderMessages.NoContent(pageId));
+                await this.Send.ErrorsAsync(cancellation: ct);
+                return;
+            }
+
             if (result is PageVersionConflict conflict)
             {
                 this.HttpContext.Response.StatusCode = StatusCodes.Status409Conflict;

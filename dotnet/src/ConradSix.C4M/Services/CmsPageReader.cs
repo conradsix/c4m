@@ -10,16 +10,16 @@ using Microsoft.EntityFrameworkCore;
 // version ids as plain values.
 public interface ICmsPageReader
 {
-    // Any state, archived included.
+    // Any state and kind, archived included.
     Task<CmsPage?> GetPageAsync(Guid pageId, CancellationToken cancellationToken);
 
-    // Archived pages included; unknown ids are left out.
+    // Archived pages and folders included; unknown ids are left out.
     Task<IReadOnlyDictionary<Guid, CmsPage>> GetPagesAsync(IReadOnlyCollection<Guid> pageIds, CancellationToken cancellationToken);
 
-    // Unarchived pages, or only the published ones, ordered by path.
+    // Unarchived pages and folders, or only the published pages, ordered by path. A folder is never published.
     Task<IReadOnlyList<CmsPage>> ListPagesAsync(bool publishedOnly, CancellationToken cancellationToken);
 
-    // Each page's current version. Null pageIds means every page.
+    // Each page's current version; a folder has none. Null pageIds means every page.
     Task<IReadOnlyDictionary<Guid, CmsCurrentVersion>> GetCurrentVersionsAsync(IReadOnlyCollection<Guid>? pageIds, CancellationToken cancellationToken);
 
     Task<CmsVersionHeads> GetVersionHeadsAsync(Guid pageId, CancellationToken cancellationToken);
@@ -36,7 +36,11 @@ public interface ICmsPageReader
     Task<IReadOnlyList<CmsBlockType>> GetBlockTypesAsync(IReadOnlyCollection<string>? names, CancellationToken cancellationToken);
 }
 
-public sealed record CmsPage(Guid Id, Guid? ParentId, string Slug, string Path, bool IsPublished, DateTimeOffset? ArchivedAt);
+public sealed record CmsPage(Guid Id, Guid? ParentId, string Slug, string Path, bool IsPublished, DateTimeOffset? ArchivedAt)
+{
+    // A folder is never published or delivered, but its slug is part of the paths beneath it.
+    public PageKind Kind { get; init; }
+}
 
 public sealed record CmsCurrentVersion(Guid PageId, Guid PageVersionId, string? SeoTitle, bool RobotsIndex, IReadOnlyList<string> BlockTypes);
 
@@ -84,14 +88,14 @@ internal sealed class CmsPageReader(CmsEngineDbContext ctx, ILinkedPageImageSele
             ? []
             : await ctx.Pages.AsNoTracking()
                 .Where(page => pageIds.Contains(page.Id))
-                .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt))
+                .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt) { Kind = page.Kind })
                 .ToDictionaryAsync(page => page.Id, cancellationToken);
 
     public async Task<IReadOnlyList<CmsPage>> ListPagesAsync(bool publishedOnly, CancellationToken cancellationToken) =>
         await ctx.Pages.AsNoTracking()
             .Where(page => page.ArchivedAt == null && (!publishedOnly || page.IsPublished))
             .OrderBy(page => page.Path)
-            .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt))
+            .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt) { Kind = page.Kind })
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, CmsCurrentVersion>> GetCurrentVersionsAsync(

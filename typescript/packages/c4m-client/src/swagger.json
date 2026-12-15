@@ -44,6 +44,190 @@
         }
       }
     },
+    "/pages/{id}/convert-to-folder": {
+      "post": {
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Turns a page into a folder, unpublishing it while the pages beneath it stay published.",
+        "description": "The page keeps its versions as history, which /history and /pages/by-version still read, but none of them is Current. As /unpublish does, it's refused while the Current versions of published pages, or menus, link to the page; unlike /unpublish, published pages beneath it don't block, since a folder counts as their published ancestor.",
+        "operationId": "ConvertToFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "PagePublicationRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PagePublicationRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "204": {
+            "description": "The page is a folder."
+          },
+          "400": {
+            "description": "The page is a folder already.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The page was not found or is archived."
+          },
+          "409": {
+            "description": "Published pages or menus link to the page, or its publication state or Current version changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnpublishPageConflict"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/{id}/convert-to-page": {
+      "post": {
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Turns a folder into a page with its first content.",
+        "description": "Saves a version from the blocks and SEO, checked as POST /pages checks a new page's, and makes it Current. With publish, the default, the page is published in the same operation, as /publish would publish it. Without it, the conversion is refused while published pages sit beneath the folder, so a published page never sits beneath an unpublished one. The response is the page's new Current version.",
+        "operationId": "ConvertToPage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "ConvertToPageRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertToPageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "The folder is a page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The page isn't a folder, the blocks or SEO are invalid, the page can't be published, or published pages sit beneath the folder and publish is false.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The page was not found or is archived.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The folder has changed since the version given.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/folders": {
+      "post": {
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Creates a folder.",
+        "description": "A folder groups pages beneath its path without being a page itself. Its slug is part of its descendants' paths, and it counts as a published ancestor of the pages beneath it, but it has no content, SEO or publication state, it's never delivered, and nothing may link to it. GET /pages lists it; GET /pages/{id} answers 404 for it, since it has no content. The rules for the parent, slug, navigation menu and metadata are those of POST /pages.",
+        "operationId": "CreateFolder",
+        "requestBody": {
+          "x-name": "CreateFolderRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFolderRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "description": "The folder was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid, the parent or navigation menu doesn't exist, or the path is reserved."
+          },
+          "409": {
+            "description": "A page or folder with the same path already exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/pages": {
       "post": {
         "tags": [
@@ -96,7 +280,7 @@
           "Pages"
         ],
         "summary": "Lists pages with pagination, sorting, and filtering.",
-        "description": "Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, and creation/update dates.",
+        "description": "Retrieves a paginated list of pages with support for sorting, searching by SEO title or path, and filtering by slug, path, kind, and creation/update dates. Folders are listed with pages unless a kind is given.",
         "operationId": "ListPages",
         "parameters": [
           {
@@ -257,6 +441,19 @@
               "type": "string",
               "nullable": true
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Page or Folder: only that kind is listed. Without it, both are.",
+            "schema": {
+              "nullable": true,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PageKind"
+                }
+              ]
+            }
           }
         ],
         "responses": {
@@ -282,7 +479,7 @@
           "Pages"
         ],
         "summary": "Gets a page by ID.",
-        "description": "Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version.",
+        "description": "Retrieves a specific page by its unique identifier including all related blocks. Optionally specify a version ID to get a specific version, otherwise returns the current version. A folder is never a page to read, so its ID answers 404, even with latest; GET /pages lists folders, and /history and by-version read the versions of a folder that was a page.",
         "operationId": "GetPage",
         "parameters": [
           {
@@ -333,7 +530,7 @@
             }
           },
           "404": {
-            "description": "The page was not found or the specified version does not exist.",
+            "description": "The page was not found, is a folder, or the specified version does not exist.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -903,6 +1100,7 @@
           "Pages"
         ],
         "summary": "Updates unversioned page details without creating a content version.",
+        "description": "The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.",
         "operationId": "UpdatePageDetails",
         "parameters": [
           {
@@ -929,7 +1127,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success",
+            "description": "The page's details were updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -937,6 +1135,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "The folder's details were updated."
           },
           "400": {
             "description": "Bad Request",
@@ -977,7 +1178,7 @@
           "Pages"
         ],
         "summary": "Replaces a page's metadata without creating a content version.",
-        "description": "Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token.",
+        "description": "Metadata is the host's: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. The response is the page's latest version, with its new version token. A folder has no versions, so the response for one is 204 No Content, and GET /pages lists its new version token.",
         "operationId": "UpdatePageMetadata",
         "parameters": [
           {
@@ -1012,6 +1213,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "The folder's metadata was replaced."
           },
           "400": {
             "description": "The metadata isn't a JSON object of at most 8 KB."
@@ -1798,164 +2002,85 @@
           }
         }
       },
-      "CreatePageResponse": {
+      "UnpublishPageConflict": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id"
+          "code",
+          "message",
+          "totalPages",
+          "pages",
+          "totalMenus",
+          "menus"
         ],
         "properties": {
-          "id": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnpublishPageReference"
+            }
+          },
+          "totalMenus": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "menus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnpublishMenuReference"
+            }
+          }
+        }
+      },
+      "UnpublishPageReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pageId",
+          "pageVersionId",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "pageId": {
             "type": "string",
             "format": "uuid"
+          },
+          "pageVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
-      "CreatePageRequest": {
-        "type": "object",
-        "example": {
-          "parentId": null,
-          "slug": "about-us",
-          "blocks": [
-            {
-              "blockTypeId": "87654321-4321-4321-4321-210987654321",
-              "blockData": "{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}",
-              "instanceId": null
-            }
-          ],
-          "seo": {
-            "title": "About us",
-            "description": "Learn who we are and what we do.",
-            "socialImageId": null,
-            "index": true,
-            "follow": true
-          },
-          "publish": true,
-          "navigationMenuId": null,
-          "metadata": null
-        },
-        "additionalProperties": false,
-        "required": [
-          "slug",
-          "blocks",
-          "publish"
-        ],
-        "properties": {
-          "parentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "example": null
-          },
-          "slug": {
-            "type": "string",
-            "minLength": 1,
-            "nullable": false,
-            "example": "about-us"
-          },
-          "blocks": {
-            "type": "array",
-            "nullable": false,
-            "example": [
-              {
-                "blockTypeId": "87654321-4321-4321-4321-210987654321",
-                "blockData": "{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}",
-                "instanceId": null
-              }
-            ],
-            "items": {
-              "$ref": "#/components/schemas/CreatePageBlock"
-            }
-          },
-          "seo": {
-            "nullable": true,
-            "example": {
-              "title": "About us",
-              "description": "Learn who we are and what we do.",
-              "socialImageId": null,
-              "index": true,
-              "follow": true
-            },
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/PageSeoRequest"
-              }
-            ]
-          },
-          "publish": {
-            "type": "boolean",
-            "example": true
-          },
-          "navigationMenuId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true,
-            "example": null
-          },
-          "metadata": {
-            "type": "object",
-            "description": "The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.",
-            "nullable": true,
-            "example": null,
-            "additionalProperties": {}
-          }
-        }
-      },
-      "CreatePageBlock": {
+      "PagePublicationRequest": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "blockTypeId",
-          "blockData"
+          "expectedIsPublished"
         ],
         "properties": {
-          "blockTypeId": {
-            "type": "string",
-            "format": "uuid",
-            "minLength": 1,
-            "nullable": false
-          },
-          "blockData": {
-            "type": "string",
-            "minLength": 1,
-            "nullable": false
-          },
-          "instanceId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          }
-        }
-      },
-      "PageSeoRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "index",
-          "follow"
-        ],
-        "properties": {
-          "title": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 0,
-            "nullable": true
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 160,
-            "minLength": 0,
-            "nullable": true
-          },
-          "socialImageId": {
+          "expectedCurrentPageVersionId": {
             "type": "string",
             "format": "uuid",
             "nullable": true
           },
-          "index": {
-            "type": "boolean"
-          },
-          "follow": {
+          "expectedIsPublished": {
             "type": "boolean"
           }
         }
@@ -2308,7 +2433,8 @@
         "required": [
           "pageId",
           "slug",
-          "path"
+          "path",
+          "kind"
         ],
         "properties": {
           "pageId": {
@@ -2320,8 +2446,23 @@
           },
           "path": {
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PageKind"
           }
         }
+      },
+      "PageKind": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Page",
+          "Folder"
+        ],
+        "enum": [
+          0,
+          1
+        ]
       },
       "PageReferenceResponse": {
         "type": "object",
@@ -2337,6 +2478,264 @@
           "targetId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "ConflictResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConvertToPageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blocks",
+          "version",
+          "publish"
+        ],
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "nullable": false,
+            "items": {
+              "$ref": "#/components/schemas/CreatePageBlock"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "The folder's version token, from ListPagesResponseItem.version or a ConflictResponse."
+          },
+          "seo": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PageSeoRequest"
+              }
+            ]
+          },
+          "publish": {
+            "type": "boolean",
+            "description": "Whether to publish the page as it's converted. Defaults to true."
+          }
+        }
+      },
+      "CreatePageBlock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blockTypeId",
+          "blockData"
+        ],
+        "properties": {
+          "blockTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "minLength": 1,
+            "nullable": false
+          },
+          "blockData": {
+            "type": "string",
+            "minLength": 1,
+            "nullable": false
+          },
+          "instanceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "PageSeoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "follow"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 0,
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0,
+            "nullable": true
+          },
+          "socialImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "index": {
+            "type": "boolean"
+          },
+          "follow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CreateFolderRequest": {
+        "type": "object",
+        "example": {
+          "parentId": null,
+          "slug": "guides",
+          "navigationMenuId": null,
+          "metadata": null
+        },
+        "additionalProperties": false,
+        "required": [
+          "slug"
+        ],
+        "properties": {
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "nullable": false,
+            "example": "guides"
+          },
+          "navigationMenuId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null
+          },
+          "metadata": {
+            "type": "object",
+            "description": "The host's metadata for the folder: a JSON object of at most 8 KB that the engine never interprets. Left out, it's an empty object.",
+            "nullable": true,
+            "example": null,
+            "additionalProperties": {}
+          }
+        }
+      },
+      "CreatePageRequest": {
+        "type": "object",
+        "example": {
+          "parentId": null,
+          "slug": "about-us",
+          "blocks": [
+            {
+              "blockTypeId": "87654321-4321-4321-4321-210987654321",
+              "blockData": "{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}",
+              "instanceId": null
+            }
+          ],
+          "seo": {
+            "title": "About us",
+            "description": "Learn who we are and what we do.",
+            "socialImageId": null,
+            "index": true,
+            "follow": true
+          },
+          "publish": true,
+          "navigationMenuId": null,
+          "metadata": null
+        },
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "blocks",
+          "publish"
+        ],
+        "properties": {
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "nullable": false,
+            "example": "about-us"
+          },
+          "blocks": {
+            "type": "array",
+            "nullable": false,
+            "example": [
+              {
+                "blockTypeId": "87654321-4321-4321-4321-210987654321",
+                "blockData": "{\"title\": \"About Us\", \"content\": \"Welcome to our website\"}",
+                "instanceId": null
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreatePageBlock"
+            }
+          },
+          "seo": {
+            "nullable": true,
+            "example": {
+              "title": "About us",
+              "description": "Learn who we are and what we do.",
+              "socialImageId": null,
+              "index": true,
+              "follow": true
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PageSeoRequest"
+              }
+            ]
+          },
+          "publish": {
+            "type": "boolean",
+            "example": true
+          },
+          "navigationMenuId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "example": null
+          },
+          "metadata": {
+            "type": "object",
+            "description": "The host's metadata for the page: a JSON object of at most 8 KB that the engine never interprets and delivery never returns. It's saved with the page; left out, it's an empty object.",
+            "nullable": true,
+            "example": null,
+            "additionalProperties": {}
           }
         }
       },
@@ -2567,7 +2966,9 @@
           "isPublished",
           "linksFromPages",
           "linksFromMenus",
-          "metadata"
+          "metadata",
+          "kind",
+          "version"
         ],
         "properties": {
           "pageId": {
@@ -2625,6 +3026,17 @@
           "metadata": {
             "type": "object",
             "additionalProperties": {}
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PageKind"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "navigationMenuId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         }
       },
@@ -2756,23 +3168,6 @@
           }
         }
       },
-      "PagePublicationRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "expectedIsPublished"
-        ],
-        "properties": {
-          "expectedCurrentPageVersionId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "expectedIsPublished": {
-            "type": "boolean"
-          }
-        }
-      },
       "ReparentPageChildrenResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -2794,72 +3189,6 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
-          }
-        }
-      },
-      "UnpublishPageConflict": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "code",
-          "message",
-          "totalPages",
-          "pages",
-          "totalMenus",
-          "menus"
-        ],
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UnpublishPageReference"
-            }
-          },
-          "totalMenus": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "menus": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UnpublishMenuReference"
-            }
-          }
-        }
-      },
-      "UnpublishPageReference": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "pageId",
-          "pageVersionId",
-          "path",
-          "reason"
-        ],
-        "properties": {
-          "pageId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "pageVersionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "path": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
           }
         }
       },
@@ -2983,28 +3312,6 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0.0
-          }
-        }
-      },
-      "ConflictResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "version",
-          "updatedAt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "version": {
-            "type": "integer"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },

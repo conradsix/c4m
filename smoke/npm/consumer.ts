@@ -93,4 +93,10 @@ const accepting = new Api({
   customFetch: async (): Promise<Response> => new Response(null, { status: 204 }),
 });
 assert.equal((await accepting.pages.unpublishPage(sessionId, publication)).error, null);
+
+// A method with a response body answers 204 for a folder, and has no body to read then.
+const folder = await accepting.pages.updatePageDetails(sessionId, { slug: "guides", version: 1 });
+assert.equal(folder.status, 204);
+assert.equal(folder.data, null);
+assert.equal(folder.error, null);
 console.log(`Installed C4M npm packages ${process.env.C4M_PACKAGE_VERSION} passed.`);

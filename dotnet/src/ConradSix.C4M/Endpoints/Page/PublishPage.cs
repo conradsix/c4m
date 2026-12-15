@@ -42,6 +42,13 @@ internal sealed class PublishPage(CmsEngineDbContext ctx, ICmsChangeHandler chan
             return;
         }
 
+        if (page.Kind == PageKind.Folder)
+        {
+            this.AddError(FolderMessages.NotPublished(pageId));
+            await this.Send.ErrorsAsync(cancellation: ct);
+            return;
+        }
+
         if (current is null)
         {
             this.AddError("Select a Current version before publishing.");

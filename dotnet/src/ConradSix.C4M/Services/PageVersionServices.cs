@@ -39,6 +39,7 @@ internal class PageVersionServices(
         {
             PageVersionSaved saved => saved.PageVersionId,
             PageVersionPageMissing => throw new InvalidOperationException($"Page with ID {pageId} not found."),
+            PageVersionPageIsFolder => throw new InvalidOperationException(FolderMessages.NoContentInProcess(pageId)),
             var result => throw new InvalidOperationException($"An unconditional write cannot end as {result}."),
         };
 
@@ -54,7 +55,9 @@ internal class PageVersionServices(
         _ = NormalizeAndValidateLength(metadata.SeoDescription, "SEO description", PageVersionEntity.SeoDescriptionMaxLength);
         await using var transaction = await ctx.Database.BeginTransactionAsync(cancellationToken);
         await CmsLocks.PageAsync(ctx.Database, pageId, cancellationToken);
-        if (!await ctx.Pages.AnyAsync(page => page.Id == pageId && page.ArchivedAt == null, cancellationToken))
+        var kind = await ctx.Pages.Where(page => page.Id == pageId && page.ArchivedAt == null)
+            .Select(page => (PageKind?)page.Kind).SingleOrDefaultAsync(cancellationToken);
+        if (kind is null)
         {
             return new PageVersionPageMissing();
         }
@@ -64,6 +67,12 @@ internal class PageVersionServices(
                 .Select(version => (Guid?)version.Id).SingleOrDefaultAsync(cancellationToken) is { } saved)
         {
             return new PageVersionSaved(saved, Replayed: true);
+        }
+
+        // A folder takes its first content as it becomes a page.
+        if (kind == PageKind.Folder)
+        {
+            return new PageVersionPageIsFolder();
         }
 
         if (write.ExpectedLatestPageVersionId is { } expected)
@@ -88,11 +97,16 @@ internal class PageVersionServices(
     {
         var metadata = await ctx.PageVersions
             .Where(pv => pv.Id == pageVersionId && pv.Page.ArchivedAt == null)
-            .Select(pv => new { pv.PageId, pv.Page.ParentId, pv.SeoTitle, pv.SeoDescription })
+            .Select(pv => new { pv.PageId, pv.Page.ParentId, pv.Page.Path, pv.Page.Kind, pv.SeoTitle, pv.SeoDescription })
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException($"Page version with ID {pageVersionId} not found.");
 
         var errors = new List<string>();
+        if (metadata.Kind == PageKind.Folder)
+        {
+            errors.Add($"Page '{metadata.Path}' is a folder, which is never published. Convert it to a page first.");
+        }
+
         if (string.IsNullOrWhiteSpace(metadata.SeoTitle))
         {
             errors.Add("SEO title is required before publishing.");
@@ -116,11 +130,14 @@ internal class PageVersionServices(
         var unpublishedTargets = await ctx.Pages
             .Where(page => linkedPageIds.Contains(page.Id) &&
                 (!page.IsPublished || !page.Versions.Any(version => version.IsCurrent == true)))
-            .Select(page => page.Path)
-            .OrderBy(path => path).ToArrayAsync(cancellationToken);
-        foreach (var path in unpublishedTargets)
+            .OrderBy(page => page.Path)
+            .Select(page => new { page.Path, page.Kind })
+            .ToArrayAsync(cancellationToken);
+        foreach (var target in unpublishedTargets)
         {
-            errors.Add($"Linked page '{path}' must be published first.");
+            errors.Add(target.Kind == PageKind.Folder
+                ? $"Linked page '{target.Path}' is a folder. Link to a page instead."
+                : $"Linked page '{target.Path}' must be published first.");
         }
 
         foreach (var rule in publicationRules)
@@ -142,6 +159,10 @@ internal class PageVersionServices(
         var pageVersion = await ctx.PageVersions
             .SingleOrDefaultAsync(pv => pv.Id == pageVersionId && pv.Page.ArchivedAt == null, cancellationToken)
             ?? throw new InvalidOperationException($"Page version with ID {pageVersionId} not found.");
+        if (await ctx.Pages.AnyAsync(page => page.Id == pageVersion.PageId && page.Kind == PageKind.Folder, cancellationToken))
+        {
+            throw new InvalidOperationException(FolderMessages.NoCurrentVersionInProcess(pageVersion.PageId));
+        }
 
         var existingCurrentVersion = await ctx.PageVersions
             .SingleOrDefaultAsync(pv => pv.PageId == pageVersion.PageId && pv.IsCurrent == true, cancellationToken);
@@ -259,13 +280,19 @@ internal class PageVersionServices(
             versionBlocks.Add(versionBlock);
         }
 
-        var missingPageIds = linkedPageIds.Except(await ctx.Pages
+        var linkedPages = await ctx.Pages
             .Where(page => linkedPageIds.Contains(page.Id))
-            .Select(page => page.Id)
-            .ToArrayAsync(cancellationToken)).ToArray();
+            .Select(page => new { page.Id, page.Kind })
+            .ToDictionaryAsync(page => page.Id, page => page.Kind, cancellationToken);
+        var missingPageIds = linkedPageIds.Except(linkedPages.Keys).ToArray();
         if (missingPageIds.Length > 0)
         {
             throw new CmsBlockValidationException($"Linked page {missingPageIds[0]} does not exist.");
+        }
+
+        if (linkedPageIds.Where(id => linkedPages[id] == PageKind.Folder).Select(id => (Guid?)id).FirstOrDefault() is { } folderId)
+        {
+            throw new CmsBlockValidationException($"Linked page {folderId} is a folder.");
         }
 
         pageVersion.ChangeSummaryJson = await changeSummaryService.CreateForNewVersionAsync(

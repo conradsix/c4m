@@ -29,10 +29,11 @@ internal class PageQueryService(
 
     public async Task<GetPageResponse?> GetPageByIdLatestAsync(Guid pageId, CancellationToken ct, bool includeArchived = false)
     {
+        // A folder that was a page keeps its versions, but it isn't a page to read: /history and by-version read them.
         var pageVersion = await this
             .GetQuery(includeArchived)
             .OrderByDescending(pv => pv.CreatedAt).ThenByDescending(pv => pv.Id)
-            .FirstOrDefaultAsync(pv => pv.PageId == pageId, ct);
+            .FirstOrDefaultAsync(pv => pv.PageId == pageId && pv.Page.Kind == PageKind.Page, ct);
 
         return await this.MapToResponseAsync(pageVersion, includeMetadata: true, ct);
     }
@@ -94,6 +95,11 @@ internal class PageQueryService(
         if (request.ParentId.HasValue)
         {
             query = query.Where(p => p.ParentId == request.ParentId);
+        }
+
+        if (request.Kind.HasValue)
+        {
+            query = query.Where(p => p.Kind == request.Kind.Value);
         }
 
         if (!string.IsNullOrEmpty(request.Metadata))
@@ -191,6 +197,9 @@ internal class PageQueryService(
                 p.IsPublished,
                 p.ArchivedAt,
                 p.Metadata,
+                p.Kind,
+                p.Version,
+                p.NavigationMenuId,
                 SeoTitle = p.Versions
                     .OrderByDescending(v => v.CreatedAt)
                     .ThenByDescending(v => v.Id)
@@ -219,6 +228,9 @@ internal class PageQueryService(
             p.ArchivedAt)
         {
             Metadata = PageMetadataJson.Deserialize(p.Metadata),
+            Kind = p.Kind,
+            Version = p.Version,
+            NavigationMenuId = p.NavigationMenuId,
         }).ToList();
 
         var nextOffset = request.Offset + request.Limit < total
@@ -275,7 +287,7 @@ internal class PageQueryService(
         {
             var page = await ctx.Pages
                 .Where(p => p.Id == currentPageId.Value && (includeArchived || p.ArchivedAt == null))
-                .Select(p => new { p.Id, p.Slug, p.Path, p.ParentId })
+                .Select(p => new { p.Id, p.Slug, p.Path, p.ParentId, p.Kind })
                 .SingleOrDefaultAsync(ct);
 
             if (page == null)
@@ -283,7 +295,7 @@ internal class PageQueryService(
                 break;
             }
 
-            breadcrumbs.Insert(0, new PageBreadcrumbItem(page.Id, page.Slug, page.Path));
+            breadcrumbs.Insert(0, new PageBreadcrumbItem(page.Id, page.Slug, page.Path) { Kind = page.Kind });
             currentPageId = page.ParentId;
         }
 

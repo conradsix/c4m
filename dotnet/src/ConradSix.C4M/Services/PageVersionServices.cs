@@ -18,7 +18,8 @@ internal class PageVersionServices(
     IOptions<C4MOptions> options,
     IEnumerable<IBlockValidator> blockValidators,
     IEnumerable<IPublicationRule> publicationRules,
-    CmsJsonSchemaCache schemas)
+    CmsJsonSchemaCache schemas,
+    ICmsActorAccessor actors)
     : IPageVersionServices
 {
     public async Task<Guid> CreatePageVersionAsync(
@@ -173,6 +174,13 @@ internal class PageVersionServices(
 
         pageVersion.IsCurrent = true;
 
+        // A published page's Current version is what it delivers, so another version going Current is a publication.
+        if (existingCurrentVersion?.Id != pageVersion.Id &&
+            await ctx.Pages.AnyAsync(page => page.Id == pageVersion.PageId && page.IsPublished, cancellationToken))
+        {
+            ctx.AddPublication(pageVersion.PageId, pageVersion.Id, actors.Actor);
+        }
+
         await ctx.SaveChangesAsync(cancellationToken);
 
         if (transaction is not null)
@@ -181,6 +189,39 @@ internal class PageVersionServices(
         }
 
         return existingCurrentVersion?.Id ?? Guid.Empty;
+    }
+
+    // A new block's instance id when the caller gives none: its data's imageSlotId, or a new one.
+    internal static Guid GetInitialInstanceId(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        if (root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("imageSlotId", out var slot) &&
+            slot.ValueKind == JsonValueKind.String &&
+            slot.TryGetGuid(out var id) &&
+            id != Guid.Empty)
+        {
+            return id;
+        }
+
+        return Guid.NewGuid();
+    }
+
+    internal static string? NormalizeAndValidateLength(
+        string? value,
+        string fieldName,
+        int maximumLength)
+    {
+        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (normalized?.Length > maximumLength)
+        {
+            throw new ArgumentException(
+                $"{fieldName} must not exceed {maximumLength} characters; received {normalized.Length}.",
+                nameof(value));
+        }
+
+        return normalized;
     }
 
     // Adds a version inside an engine operation's own transaction, which holds the page's lock and has checked the
@@ -203,6 +244,7 @@ internal class PageVersionServices(
         await this.ValidateBlocksAsync(blocks, cancellationToken);
 
         var hasVersions = await ctx.PageVersions.AnyAsync(version => version.PageId == pageId, cancellationToken);
+        var actor = actors.Actor;
         var pageVersion = new PageVersionEntity
         {
             PageId = pageId,
@@ -213,6 +255,8 @@ internal class PageVersionServices(
             RobotsIndex = metadata.RobotsIndex,
             RobotsFollow = metadata.RobotsFollow,
             IdempotencyKey = idempotencyKey,
+            CreatedById = actor?.Id,
+            CreatedByName = actor?.Name,
         };
         ctx.PageVersions.Add(pageVersion);
 
@@ -280,6 +324,21 @@ internal class PageVersionServices(
             versionBlocks.Add(versionBlock);
         }
 
+        await this.CheckLinkedPagesAsync(linkedPageIds, cancellationToken);
+
+        pageVersion.ChangeSummaryJson = await changeSummaryService.CreateForNewVersionAsync(
+            pageId,
+            metadata,
+            versionBlocks,
+            cancellationToken);
+
+        await ctx.SaveChangesAsync(cancellationToken);
+        return pageVersion.Id;
+    }
+
+    // Refuses links to pages that don't exist, and to folders, which nothing may link to.
+    internal async Task CheckLinkedPagesAsync(IReadOnlyCollection<Guid> linkedPageIds, CancellationToken cancellationToken)
+    {
         var linkedPages = await ctx.Pages
             .Where(page => linkedPageIds.Contains(page.Id))
             .Select(page => new { page.Id, page.Kind })
@@ -294,44 +353,11 @@ internal class PageVersionServices(
         {
             throw new CmsBlockValidationException($"Linked page {folderId} is a folder.");
         }
-
-        pageVersion.ChangeSummaryJson = await changeSummaryService.CreateForNewVersionAsync(
-            pageId,
-            metadata,
-            versionBlocks,
-            cancellationToken);
-
-        await ctx.SaveChangesAsync(cancellationToken);
-        return pageVersion.Id;
-    }
-
-    private static Guid GetInitialInstanceId(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.TryGetProperty("imageSlotId", out var slot) && slot.TryGetGuid(out var id) && id != Guid.Empty
-            ? id
-            : Guid.NewGuid();
-    }
-
-    private static string? NormalizeAndValidateLength(
-        string? value,
-        string fieldName,
-        int maximumLength)
-    {
-        var normalized = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        if (normalized?.Length > maximumLength)
-        {
-            throw new ArgumentException(
-                $"{fieldName} must not exceed {maximumLength} characters; received {normalized.Length}.",
-                nameof(value));
-        }
-
-        return normalized;
     }
 
     // Refuses blocks of a retired type, new blocks that don't match their type's schema, and blocks a host's validator
     // rejects. Reused blocks matched their schema when first saved, and a type's schema never changes.
-    private async Task ValidateBlocksAsync(IReadOnlyList<PageBlock> blocks, CancellationToken cancellationToken)
+    internal async Task ValidateBlocksAsync(IReadOnlyList<PageBlock> blocks, CancellationToken cancellationToken)
     {
         var typeIds = blocks.Where(block => block.IsNew && !block.IsExisting).Select(block => block.BlockTypeId!.Value).ToArray();
         var existingIds = blocks.Where(block => block.IsExisting).Select(block => block.BlockId!.Value).ToArray();

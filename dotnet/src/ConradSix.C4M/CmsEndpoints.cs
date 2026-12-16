@@ -15,6 +15,17 @@ public enum CmsEndpointKind
     Delivery,
 }
 
+// What an endpoint does with the CMS's content, so a host can let some people read the editor's endpoints but not
+// change anything.
+public enum CmsEndpointAccess
+{
+    // Reads drafts, history, schemas or previews, and changes nothing. Every delivery endpoint reads.
+    Read,
+
+    // Saves, publishes, unpublishes, archives or registers something.
+    Write,
+}
+
 public static class C4MEndpoints
 {
     // Add it to the host's FastEndpoints assemblies to serve the CMS's endpoints.
@@ -27,15 +38,31 @@ public static class CmsEndpointDefinitionExtensions
     public static bool ConfigureCmsEndpoint(
         this EndpointDefinition endpoint,
         Action<EndpointDefinition> editor,
+        Action<EndpointDefinition> delivery) =>
+        endpoint.ConfigureCmsEndpoint(editorRead: editor, editorWrite: editor, delivery: delivery);
+
+    // As the overload above, but the editor's endpoints that only read are configured apart from those that change
+    // something, for example to let everyone read drafts and history but only editors save and publish.
+    public static bool ConfigureCmsEndpoint(
+        this EndpointDefinition endpoint,
+        Action<EndpointDefinition> editorRead,
+        Action<EndpointDefinition> editorWrite,
         Action<EndpointDefinition> delivery)
     {
-        switch (endpoint.EndpointType.GetCustomAttribute<CmsEndpointAttribute>()?.Kind)
+        ArgumentNullException.ThrowIfNull(endpoint);
+        ArgumentNullException.ThrowIfNull(editorRead);
+        ArgumentNullException.ThrowIfNull(editorWrite);
+        ArgumentNullException.ThrowIfNull(delivery);
+        switch (endpoint.EndpointType.GetCustomAttribute<CmsEndpointAttribute>())
         {
-            case CmsEndpointKind.Editor:
-                editor(endpoint);
-                return true;
-            case CmsEndpointKind.Delivery:
+            case { Kind: CmsEndpointKind.Delivery }:
                 delivery(endpoint);
+                return true;
+            case { Kind: CmsEndpointKind.Editor, Access: CmsEndpointAccess.Read }:
+                editorRead(endpoint);
+                return true;
+            case { Kind: CmsEndpointKind.Editor }:
+                editorWrite(endpoint);
                 return true;
             default:
                 return false;
@@ -43,9 +70,19 @@ public static class CmsEndpointDefinitionExtensions
     }
 }
 
-// Marks a CMS endpoint so the host can authorize editor and delivery endpoints differently.
+// Marks a CMS endpoint so the host can authorize editor and delivery endpoints differently, and the editor's reads apart
+// from its writes.
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-public sealed class CmsEndpointAttribute(CmsEndpointKind kind) : Attribute
+public sealed class CmsEndpointAttribute(CmsEndpointKind kind, CmsEndpointAccess access) : Attribute
 {
+    // Without an access, a delivery endpoint reads and an editor endpoint writes, so an editor endpoint is never taken
+    // for a read unless it says so.
+    public CmsEndpointAttribute(CmsEndpointKind kind)
+        : this(kind, kind == CmsEndpointKind.Delivery ? CmsEndpointAccess.Read : CmsEndpointAccess.Write)
+    {
+    }
+
     public CmsEndpointKind Kind { get; } = kind;
+
+    public CmsEndpointAccess Access { get; } = access;
 }

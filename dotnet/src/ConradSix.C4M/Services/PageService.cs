@@ -132,7 +132,8 @@ internal sealed class PageService(
     CmsEngineDbContext ctx,
     PageVersionServices versions,
     CmsPathPolicy pathPolicy,
-    ICmsChangeHandler changeHandler) : IPageService
+    ICmsChangeHandler changeHandler,
+    ICmsActorAccessor actors) : IPageService
 {
     public const string PublishedPagesBeneath =
         "Published pages sit beneath this folder, so it must be published as it becomes a page.";
@@ -317,6 +318,7 @@ internal sealed class PageService(
             }
 
             entity.IsPublished = true;
+            ctx.AddPublication(entity.Id, pageVersionId, actors.Actor);
             await ctx.SaveChangesAsync(cancellationToken);
         }
 
@@ -462,6 +464,7 @@ internal sealed class PageService(
             }
 
             page.IsPublished = true;
+            ctx.AddPublication(page.Id, pageVersionId, actors.Actor);
             await ctx.SaveChangesAsync(cancellationToken);
         }
 
@@ -508,6 +511,11 @@ internal sealed class PageService(
         page.IsPublished = false;
         page.Kind = PageKind.Folder;
         current?.IsCurrent = null;
+        if (wasPublished)
+        {
+            ctx.AddPublication(page.Id, liveVersionId: null, actors.Actor);
+        }
+
         try
         {
             await ctx.SaveChangesAsync(cancellationToken);

@@ -10,7 +10,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal sealed class ConvertToFolder(IPageService pages, ILogger<ConvertToFolder> logger)
     : Endpoint<PagePublicationRequest>
 {

@@ -10,6 +10,7 @@ using ConradSix.C4M;
 using ConradSix.C4M.Data;
 using ConradSix.C4M.Data.Model;
 using ConradSix.C4M.Endpoints.Page;
+using ConradSix.C4M.Services.Model;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -56,6 +57,9 @@ internal class PageQueryService(
         // Delivery: metadata is the host's, for editors.
         return await this.MapToResponseAsync(pageVersion, includeMetadata: false, ct);
     }
+
+    public async Task<GetPageResponse> GetUnsavedPageAsync(PageVersionView version, CancellationToken ct) =>
+        await this.MapToResponseAsync(version, includeMetadata: false, ct);
 
     public async Task<string?> GetPagePathByIdAsync(Guid pageId, CancellationToken ct) => await ctx.Pages
         .Where(p => p.Id == pageId && p.ArchivedAt == null)
@@ -264,6 +268,8 @@ internal class PageQueryService(
                 pv.IsCurrent,
                 pv.CreatedAt,
                 pv.ChangeSummaryJson,
+                pv.CreatedById,
+                pv.CreatedByName,
             })
             .OrderByDescending(v => v.CreatedAt)
             .ThenByDescending(v => v.Id)
@@ -273,9 +279,26 @@ internal class PageQueryService(
             v.Id,
             v.IsCurrent == true,
             PageVersionChangeSummaryService.Deserialize(v.ChangeSummaryJson),
-            v.CreatedAt)).ToList();
+            v.CreatedAt)
+        {
+            CreatedBy = ToActor(v.CreatedById, v.CreatedByName),
+        }).ToList();
 
-        return new GetPageHistoryResponse(versions, page);
+        var publications = await ctx.PagePublications
+            .Where(publication => publication.PageId == pageId)
+            .OrderByDescending(publication => publication.CreatedAt)
+            .ThenByDescending(publication => publication.Id)
+            .Select(publication => new { publication.Kind, publication.PageVersionId, publication.CreatedAt, publication.ActorId, publication.ActorName })
+            .ToListAsync(ct);
+
+        return new GetPageHistoryResponse(versions, page)
+        {
+            Publications = [.. publications.Select(publication => new PageHistoryPublication(
+                publication.Kind,
+                publication.PageVersionId,
+                publication.CreatedAt,
+                ToActor(publication.ActorId, publication.ActorName))),],
+        };
     }
 
     public async Task<IReadOnlyList<PageBreadcrumbItem>> GetPageBreadcrumbsAsync(Guid pageId, CancellationToken ct, bool includeArchived = false)
@@ -301,6 +324,8 @@ internal class PageQueryService(
 
         return breadcrumbs;
     }
+
+    private static CmsActor? ToActor(string? id, string? name) => id is null ? null : new CmsActor(id, name);
 
     private static IQueryable<PageEntity> ApplyStringFilter(
         IQueryable<PageEntity> query,
@@ -365,18 +390,43 @@ internal class PageQueryService(
         return Expression.Lambda<Func<PageEntity, bool>>(isMatchCall, parameter);
     }
 
+    private static PageVersionView ToView(PageVersionEntity version)
+    {
+        PageBlockView[] blocks = [.. version.VersionBlocks
+            .OrderBy(versionBlock => versionBlock.SortOrder)
+            .Select(versionBlock => ToView(versionBlock.PageBlock)),];
+        return new(
+            version.Page,
+            version.Id,
+            version.CreatedAt,
+            version.SeoTitle,
+            version.SeoDescription,
+            version.SeoImageId,
+            version.RobotsIndex,
+            version.RobotsFollow,
+            blocks);
+    }
+
+    private static PageBlockView ToView(PageBlockEntity block)
+    {
+        PageBlockReferenceView[] references = [.. block.References
+            .Select(reference => new PageBlockReferenceView(reference.Kind, reference.TargetId, reference.Ordinal)),];
+        return new(block.Id, block.InstanceId, block.BlockType.Id, block.BlockType.Name, block.BlockType.Version, block.BlockData, references);
+    }
+
     private async Task<GetPageResponse?> MapToResponseAsync(
         PageVersionEntity? pageVersion,
         bool includeMetadata,
+        CancellationToken cancellationToken) =>
+        pageVersion is null ? null : await this.MapToResponseAsync(ToView(pageVersion), includeMetadata, cancellationToken);
+
+    private async Task<GetPageResponse> MapToResponseAsync(
+        PageVersionView pageVersion,
+        bool includeMetadata,
         CancellationToken cancellationToken)
     {
-        if (pageVersion is null)
-        {
-            return null;
-        }
-
-        var referencedPageIds = pageVersion.VersionBlocks
-            .SelectMany(versionBlock => versionBlock.PageBlock.References)
+        var references = pageVersion.Blocks.SelectMany(block => block.References).ToArray();
+        var referencedPageIds = references
             .Where(reference => reference.Kind == CmsReferenceKinds.Page)
             .Select(reference => reference.TargetId)
             .Distinct()
@@ -408,8 +458,7 @@ internal class PageQueryService(
             })
             .Where(pageHero => pageHero.ImageId.HasValue)
             .ToDictionary(pageHero => pageHero.PageId, pageHero => pageHero.ImageId!.Value);
-        var imageIds = pageVersion.VersionBlocks
-            .SelectMany(versionBlock => versionBlock.PageBlock.References)
+        var imageIds = references
             .Where(reference => reference.Kind == CmsReferenceKinds.Image)
             .Select(reference => reference.TargetId)
             .Concat(referencedPageHeroImageIds.Values)
@@ -418,8 +467,7 @@ internal class PageQueryService(
             .Distinct()
             .ToArray();
         var images = await assetResolver.ResolveImagesAsync(imageIds, cancellationToken);
-        var assetIds = pageVersion.VersionBlocks
-            .SelectMany(versionBlock => versionBlock.PageBlock.References)
+        var assetIds = references
             .Where(reference => reference.Kind == CmsReferenceKinds.Asset)
             .Select(reference => reference.TargetId)
             .Distinct()
@@ -429,15 +477,13 @@ internal class PageQueryService(
             : await assetResolver.ResolveAssetsAsync(assetIds, cancellationToken);
         var page = pageVersion.Page;
         var effectiveNavigationMenuId = await this.ResolveNavigationMenuIdAsync(page, cancellationToken);
-        var blocks = pageVersion.VersionBlocks
-            .OrderBy(vb => vb.SortOrder)
-            .Select(bv => bv.PageBlock)
+        var blocks = pageVersion.Blocks
             .Select(block => new GetPageResponseBlock(
                 Id: block.Id,
                 InstanceId: block.InstanceId,
-                BlockTypeId: block.BlockType.Id,
-                BlockName: block.BlockType.Name,
-                BlockVersion: block.BlockType.Version.ToString(CultureInfo.InvariantCulture),
+                BlockTypeId: block.BlockTypeId,
+                BlockName: block.BlockName,
+                BlockVersion: block.BlockVersion.ToString(CultureInfo.InvariantCulture),
                 BlockData: block.BlockData,
                 Images: [.. block.References
                     .Where(reference => reference.Kind == CmsReferenceKinds.Image && images.ContainsKey(reference.TargetId))
@@ -465,7 +511,7 @@ internal class PageQueryService(
 
         return new GetPageResponse(
             PageId: page.Id,
-            PageVersionId: pageVersion.Id,
+            PageVersionId: pageVersion.PageVersionId,
             ParentId: page.ParentId,
             NavigationMenuId: page.NavigationMenuId,
             EffectiveNavigationMenuId: effectiveNavigationMenuId,
@@ -485,9 +531,8 @@ internal class PageQueryService(
             UpdatedAt: pageVersion.CreatedAt,
             IsPublished: page.IsPublished,
             ArchivedAt: page.ArchivedAt,
-            References: [.. pageVersion.VersionBlocks
-                .OrderBy(versionBlock => versionBlock.SortOrder)
-                .SelectMany(versionBlock => versionBlock.PageBlock.References.OrderBy(reference => reference.Ordinal))
+            References: [.. pageVersion.Blocks
+                .SelectMany(block => block.References.OrderBy(reference => reference.Ordinal))
                 .Select(reference => new PageReferenceResponse(reference.Kind, reference.TargetId))
                 .Distinct(),],
             CurrentPageVersionId: await ctx.PageVersions.Where(version => version.PageId == page.Id && version.IsCurrent == true).Select(version => (Guid?)version.Id).SingleOrDefaultAsync(cancellationToken),

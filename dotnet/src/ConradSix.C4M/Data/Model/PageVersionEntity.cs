@@ -45,6 +45,13 @@ internal sealed class PageVersionEntity : IHasGuidId, IHasCreatedAt
     [MaxLength(200)]
     public string? IdempotencyKey { get; set; }
 
+    // Who saved the version, as the host's actor accessor gave them. A version saved without an actor has neither.
+    [MaxLength(CmsActor.MaxLength)]
+    public string? CreatedById { get; set; }
+
+    [MaxLength(CmsActor.MaxLength)]
+    public string? CreatedByName { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     [ForeignKey(nameof(PageId))]

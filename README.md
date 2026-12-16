@@ -88,6 +88,19 @@ await app.RunAsync();
 - `C4MEndpoints.Assembly` adds the engine's endpoints to your FastEndpoints host.
 - `ConfigureCmsEndpoint` lets you authorize the editor's endpoints apart from the ones a public site reads. It returns
   false for endpoints that aren't the engine's, so you can configure your own in the same configurator.
+- Its other overload takes the editor's reads apart from its writes, for example to let every member of staff see drafts
+  and history but only editors change anything:
+
+  ```csharp
+  endpoint.ConfigureCmsEndpoint(
+      editorRead: e => e.Policies("CmsViewer"),
+      editorWrite: e => e.Policies("CmsEditor"),
+      delivery: e => e.AllowAnonymous());
+  ```
+
+  Each engine endpoint declares its access on its `CmsEndpointAttribute`: the editor's `GET`s and
+  `POST /pages/{id}/preview` read, and everything else it posts or puts writes. A host that allows everything, as the
+  sample does, works as before.
 - `MigrateC4MAsync` brings the `cms` schema up to date.
 - `ReservedRootSegments` are top-level paths the engine refuses for pages, because your site routes them itself.
 
@@ -98,7 +111,7 @@ await app.RunAsync();
 | Area              | Routes                                                                                                                 | Kind     |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
 | Pages             | `/pages`, `/pages/{id}`, `/pages/{id}/details`, `/pages/{id}/metadata`, `/pages/{id}/path`, `/pages/path-availability` | editor   |
-| Page versions     | `/pages/by-version/{id}`, `/pages/{id}/history`                                                                        | editor   |
+| Page versions     | `/pages/by-version/{id}`, `/pages/{id}/history`, `/pages/{id}/preview`                                                 | editor   |
 | Page lifecycle    | `/pages/{id}/publish`, `/pages/{id}/unpublish`, `/pages/{id}/archive`, `/pages/{id}/reparent-children`                 | editor   |
 | Folders           | `/pages/folders`, `/pages/{id}/convert-to-page`, `/pages/{id}/convert-to-folder`                                       | editor   |
 | Block types       | `/block-types`, `/block-types/{id}`, `/block-types/by-name/{name}`                                                     | editor   |
@@ -114,6 +127,7 @@ Everything but the database has a default. Replace or add hooks on the builder:
 | -------------------------- | --------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `IAssetResolver`           | `UseAssetResolver<T>()`           | none             | Turns the `image-ref` and `asset-ref` ids in blocks into image and file details for readers.                                  |
 | `ICmsChangeHandler`        | `UseChangeHandler<T>()`           | nothing          | Hears about published changes, for example to purge a site's cache.                                                           |
+| `ICmsActorAccessor`        | `UseActorAccessor<T>()`           | none             | Says who is making a change, for page history. `UseClaimsActor(idClaimType, nameClaimType)` takes them from the user's claims. |
 | `IBlockChangeDescriber`    | `UseBlockChangeDescriber<T>()`    | generic wording  | Words the change summaries in a page's history.                                                                               |
 | `ILinkedPageImageSelector` | `UseLinkedPageImageSelector<T>()` | none             | Picks the image shown for a page another page links to.                                                                       |
 | `IBlockValidator`          | `AddBlockValidator<T>()`          | —                | Rules a block's schema can't express.                                                                                         |
@@ -154,6 +168,28 @@ menu. It has no content, SEO or publication state, it's never delivered, and not
   a draft instead, which is refused while published pages sit beneath it.
 - `POST /pages/{id}/convert-to-folder` unpublishes a page while the pages beneath it stay published. As `/unpublish`
   is, it's refused while published pages or menus link to the page. Its versions stay as history.
+
+### Authorship
+
+A page's history says who saved each version and who published or unpublished it, if the host says who is acting. Give
+the engine an `ICmsActorAccessor`, or take the actor from the signed-in user's claims:
+
+```csharp
+builder.Services.AddC4M(c4m => c4m
+    .UsePostgres(connectionString)
+    .UseClaimsActor(idClaimType: "sub", nameClaimType: "name"));
+```
+
+- A `CmsActor` is the host's id for someone, at most 200 characters, and the name history shows, as it was when they
+  acted. The engine records both as they are and never interprets them.
+- A version records who saved it, whether through `PUT /pages/{id}`, creating a page or converting a folder, or through
+  `IPageService` and `IPageVersionServices`.
+- A publication records what went live and who did it: publishing, unpublishing, converting between a page and a
+  folder, and making another version Current on a published page.
+- `GET /pages/{id}/history` returns each version's `createdBy` and the page's `publications`, newest first. Delivery
+  never shows either.
+- Without an accessor, or when it gives no actor, as for an anonymous host, changes are recorded without one. Versions
+  and publications from before the engine recorded authors have none.
 
 ### Atomicity
 
@@ -232,6 +268,11 @@ const preview = createPreviewProtocol({ block: BlockSchema, menuAction: MenuActi
 `createPreviewProtocol` builds the message schemas from your own block and menu action schemas. Sign and check tokens on
 the server with `signPreviewToken` and `verifyPreviewToken` from `@conradsix/c4m-preview/server`.
 
+A site that renders on the server can show the unsaved page with `POST /pages/{id}/preview`. It takes the page's blocks
+and SEO, checks them as saving them would, and returns the page as `/pages/by-path` would deliver it, with images, files
+and linked pages resolved. It saves nothing, so it's an editor read. A block's type is the one its `blockTypeId` names,
+or else the registered type its data's `__typename` and `__version` name, as the preview protocol's blocks carry them.
+
 ## Testing your host
 
 ```csharp
@@ -245,6 +286,7 @@ services.AddC4MTesting();
 - `C4MTestData` seeds block types, pages and folders, and `ResetAsync` empties the engine's tables between tests.
 - `FakeAssetResolver` returns the images and files you add to it.
 - `RecordingChangeHandler` records the changes the engine reports.
+- `UseFakeActorAccessor()` takes the actor from a `FakeActorAccessor`, which you set.
 
 ## Develop
 

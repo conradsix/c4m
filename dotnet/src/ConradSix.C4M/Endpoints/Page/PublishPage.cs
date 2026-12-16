@@ -10,8 +10,9 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
-internal sealed class PublishPage(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler, IPageVersionServices versions) : Endpoint<PagePublicationRequest>
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
+internal sealed class PublishPage(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler, IPageVersionServices versions, ICmsActorAccessor actors)
+    : Endpoint<PagePublicationRequest>
 {
     public override void Configure()
     {
@@ -68,7 +69,13 @@ internal sealed class PublishPage(CmsEngineDbContext ctx, ICmsChangeHandler chan
             return;
         }
 
-        page.IsPublished = true;
+        // Publishing a published page changes nothing it delivers.
+        if (!page.IsPublished)
+        {
+            page.IsPublished = true;
+            ctx.AddPublication(pageId, current, actors.Actor);
+        }
+
         await ctx.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         await changeHandler.PageChangedAsync(page.Path);

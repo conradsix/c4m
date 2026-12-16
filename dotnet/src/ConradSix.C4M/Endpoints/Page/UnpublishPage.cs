@@ -13,8 +13,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
-internal sealed class UnpublishPage(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler, ILogger<UnpublishPage> logger)
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
+internal sealed class UnpublishPage(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler, ICmsActorAccessor actors, ILogger<UnpublishPage> logger)
     : Endpoint<PagePublicationRequest>
 {
     public override void Configure()
@@ -67,6 +67,7 @@ internal sealed class UnpublishPage(CmsEngineDbContext ctx, ICmsChangeHandler ch
             }
 
             page.IsPublished = false;
+            ctx.AddPublication(pageId, liveVersionId: null, actors.Actor);
             await ctx.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
 

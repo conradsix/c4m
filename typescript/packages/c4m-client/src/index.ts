@@ -52,6 +52,11 @@ export enum PagePathAvailability {
   CircularParent = 4,
 }
 
+export enum PagePublicationKind {
+  Published = 0,
+  Unpublished = 1,
+}
+
 export enum PageKind {
   Page = 0,
   Folder = 1,
@@ -345,6 +350,7 @@ export type GetPageByVersionRequest = object;
 export interface GetPageHistoryResponse {
   versions: GetPageHistoryResponseItem[];
   page?: PageHistoryMetadata | null;
+  publications: PageHistoryPublication[];
 }
 
 export interface GetPageHistoryResponseItem {
@@ -354,6 +360,7 @@ export interface GetPageHistoryResponseItem {
   changeSummary: PageVersionChangeSummary;
   /** @format date-time */
   createdAt: string;
+  createdBy?: CmsActor | null;
 }
 
 export interface PageVersionChangeSummary {
@@ -361,6 +368,11 @@ export interface PageVersionChangeSummary {
   schemaVersion: number;
   headline: string;
   changes: string[];
+}
+
+export interface CmsActor {
+  id: string;
+  name?: string | null;
 }
 
 export interface PageHistoryMetadata {
@@ -377,6 +389,15 @@ export interface PageHistoryMetadata {
   /** @format date-time */
   archivedAt?: string | null;
   navigationMenuName?: string | null;
+}
+
+export interface PageHistoryPublication {
+  kind: PagePublicationKind;
+  /** @format uuid */
+  pageVersionId?: string | null;
+  /** @format date-time */
+  createdAt: string;
+  actor?: CmsActor | null;
 }
 
 export type GetPageHistoryRequest = object;
@@ -448,6 +469,19 @@ export interface PublishedPageItem {
   robotsIndex: boolean;
   /** @format date-time */
   updatedAt: string;
+}
+
+export interface PreviewPageRequest {
+  blocks: PreviewPageBlock[];
+  seo?: PageSeoRequest | null;
+}
+
+export interface PreviewPageBlock {
+  blockData: string;
+  /** @format uuid */
+  blockTypeId?: string | null;
+  /** @format uuid */
+  instanceId?: string | null;
 }
 
 export interface ReparentPageChildrenResponse {
@@ -1242,7 +1276,7 @@ export class Api<
       }),
 
     /**
-     * @description Retrieves the complete version history for a specific page, including high-level change summaries.
+     * @description Retrieves the complete version history for a specific page, including high-level change summaries, who saved each version, and every publication and unpublication with who made it. Changes made before the engine recorded authors, or through a host that gives none, have no author.
      *
      * @tags Pages
      * @name GetPageHistory
@@ -1319,6 +1353,28 @@ export class Api<
       this.request<ListPublishedPagesResponse, any>({
         path: `/pages/published`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Checks the blocks and SEO as saving them would, then returns the page as /pages/by-path would deliver it with this version Current, with its images, files and linked pages resolved. Nothing is saved, so the version and its blocks have empty ids. A block's type is the one its blockTypeId names, or else the registered type its data's __typename and __version name.
+     *
+     * @tags Pages
+     * @name PreviewPage
+     * @summary Shows an unsaved version of a page as delivery would, without saving it.
+     * @request POST:/pages/{id}/preview
+     */
+    previewPage: (
+      id: string,
+      data: PreviewPageRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetPageResponse, ErrorResponse>({
+        path: `/pages/${id}/preview`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

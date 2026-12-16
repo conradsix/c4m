@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal sealed class ArchivePage(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler, ILogger<ArchivePage> logger)
     : EndpointWithoutRequest
 {

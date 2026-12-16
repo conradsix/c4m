@@ -20,7 +20,7 @@ using Microsoft.Extensions.Logging;
 
 // Metadata belongs to the page, not its versions, and delivery never shows it: replacing it saves no version and tells
 // the change handler nothing.
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal sealed class UpdatePageMetadata(CmsEngineDbContext ctx, IPageQueryService pageQueryService, ILogger<UpdatePageMetadata> logger)
     : Endpoint<UpdatePageMetadataRequest, GetPageResponse>
 {

@@ -16,7 +16,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class ListPages(IPageQueryService pageQueryService, ICmsPageReader reader, ILogger<ListPages> logger)
     : Endpoint<ListPagesRequest, ListPagesResponse>
 {

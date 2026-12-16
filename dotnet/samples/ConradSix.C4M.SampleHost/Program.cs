@@ -36,7 +36,8 @@ app
     .UseFastEndpoints(config =>
     {
         // The sample leaves every endpoint open. A real host authorizes the editor's endpoints apart from the ones a
-        // public site reads, for example with editor: e => e.Policies("CmsEditor").
+        // public site reads, for example with editor: e => e.Policies("CmsEditor"), or the editor's reads apart from its
+        // writes with the editorRead and editorWrite overload.
         config.Endpoints.Configurator = endpoint => endpoint.ConfigureCmsEndpoint(
             editor: e => e.AllowAnonymous(),
             delivery: e => e.AllowAnonymous());

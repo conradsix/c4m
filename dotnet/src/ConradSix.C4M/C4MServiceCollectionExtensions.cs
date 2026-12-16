@@ -21,6 +21,7 @@ public static class C4MServiceCollectionExtensions
         services.TryAddSingleton<CmsPathPolicy>();
         services.TryAddScoped<IAssetResolver, NullAssetResolver>();
         services.TryAddSingleton<ICmsChangeHandler, NullCmsChangeHandler>();
+        services.TryAddScoped<ICmsActorAccessor, NullCmsActorAccessor>();
         services.TryAddSingleton<IBlockChangeDescriber, BlockChangeDescriber>();
         services.TryAddSingleton<ILinkedPageImageSelector, NullLinkedPageImageSelector>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IReferenceExtractor, TypedReferenceExtractor>());
@@ -32,6 +33,7 @@ public static class C4MServiceCollectionExtensions
         services.TryAddScoped<PageVersionServices>();
         services.TryAddScoped<IPageVersionServices>(provider => provider.GetRequiredService<PageVersionServices>());
         services.TryAddScoped<IPageService, PageService>();
+        services.TryAddScoped<PagePreviews>();
         services.TryAddScoped<ICmsPageReader, CmsPageReader>();
         services.TryAddScoped<IPageQueryService, PageQueryService>();
         services.TryAddScoped<IMenuService, MenuService>();

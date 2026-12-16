@@ -8,7 +8,7 @@ using ConradSix.C4M.Endpoints.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class CreateMenuActionType(CmsEngineDbContext ctx, ILogger<CreateMenuActionType> logger)
     : CreateCmsTypeDescriptorBase<MenuActionTypeEntity, GetMenuActionType>(ctx, logger)
 {

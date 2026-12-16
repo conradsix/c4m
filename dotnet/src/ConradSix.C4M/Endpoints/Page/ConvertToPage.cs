@@ -16,7 +16,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal sealed class ConvertToPage(IPageService pages, IPageQueryService pageQueryService, ILogger<ConvertToPage> logger)
     : Endpoint<ConvertToPageRequest, GetPageResponse>
 {

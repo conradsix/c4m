@@ -1,6 +1,8 @@
 #pragma warning disable SA1402 // The read contracts are kept with the reader.
 namespace ConradSix.C4M.Services;
 
+using System.Text.Json;
+
 using ConradSix.C4M;
 using ConradSix.C4M.Data;
 
@@ -40,6 +42,10 @@ public sealed record CmsPage(Guid Id, Guid? ParentId, string Slug, string Path, 
 {
     // A folder is never published or delivered, but its slug is part of the paths beneath it.
     public PageKind Kind { get; init; }
+
+    // The host's own record of the page, as the editor endpoints show it; an empty object when it has none. The engine
+    // stores and filters by it but never interprets it.
+    public IReadOnlyDictionary<string, JsonElement> Metadata { get; init; } = new Dictionary<string, JsonElement>();
 }
 
 public sealed record CmsCurrentVersion(Guid PageId, Guid PageVersionId, string? SeoTitle, bool RobotsIndex, IReadOnlyList<string> BlockTypes);
@@ -88,14 +94,22 @@ internal sealed class CmsPageReader(CmsEngineDbContext ctx, ILinkedPageImageSele
             ? []
             : await ctx.Pages.AsNoTracking()
                 .Where(page => pageIds.Contains(page.Id))
-                .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt) { Kind = page.Kind })
+                .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt)
+                {
+                    Kind = page.Kind,
+                    Metadata = PageMetadataJson.Deserialize(page.Metadata),
+                })
                 .ToDictionaryAsync(page => page.Id, cancellationToken);
 
     public async Task<IReadOnlyList<CmsPage>> ListPagesAsync(bool publishedOnly, CancellationToken cancellationToken) =>
         await ctx.Pages.AsNoTracking()
             .Where(page => page.ArchivedAt == null && (!publishedOnly || page.IsPublished))
             .OrderBy(page => page.Path)
-            .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt) { Kind = page.Kind })
+            .Select(page => new CmsPage(page.Id, page.ParentId, page.Slug, page.Path, page.IsPublished, page.ArchivedAt)
+            {
+                Kind = page.Kind,
+                Metadata = PageMetadataJson.Deserialize(page.Metadata),
+            })
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, CmsCurrentVersion>> GetCurrentVersionsAsync(

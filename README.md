@@ -151,6 +151,8 @@ compact UTF-8 JSON. It belongs to the page, not its versions, and the engine nev
   A stale token is a 409 with a `ConflictResponse`, as `/details` gives. Changing it saves no version and tells the
   change handler nothing.
 - Editor endpoints return it, as `metadata` on `GetPageResponse` and `ListPagesResponseItem`. Delivery never does.
+- Your service reads it in process as `CmsPage.Metadata`, from `ICmsPageReader`'s `GetPageAsync`, `GetPagesAsync` and
+  `ListPagesAsync`, for example to decide which pages its editors may change.
 - `GET /pages?metadata={"source":{"system":"legacy-cms"}}` lists the pages whose metadata contains that JSON object, as
   PostgreSQL's `@>` has it. It combines with the other filters and paging, and a GIN index serves it.
 

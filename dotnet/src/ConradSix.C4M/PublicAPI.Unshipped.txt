@@ -172,6 +172,8 @@ ConradSix.C4M.PagePublicationKind.Published = 0 -> ConradSix.C4M.PagePublication
 ConradSix.C4M.PagePublicationKind.Unpublished = 1 -> ConradSix.C4M.PagePublicationKind
 ConradSix.C4M.Services.CmsPage.Kind.get -> ConradSix.C4M.PageKind
 ConradSix.C4M.Services.CmsPage.Kind.init -> void
+ConradSix.C4M.Services.CmsPage.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
+ConradSix.C4M.Services.CmsPage.Metadata.init -> void
 ConradSix.C4M.Services.ConvertToFolderConflict
 ConradSix.C4M.Services.ConvertToFolderConflict.Conflict.get -> ConradSix.C4M.Endpoints.Page.UnpublishPageConflict!
 ConradSix.C4M.Services.ConvertToFolderConflict.Conflict.init -> void

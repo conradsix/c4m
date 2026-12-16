@@ -52,6 +52,27 @@ public sealed class PageMetadataTests(C4MAppFixture fixture) : IAsyncDisposable
             .Which.Metadata.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task CmsPageReader_ReadsEachPagesMetadata()
+    {
+        var client = fixture.CreateClient();
+        var blockTypeId = await BlockTypeAsync(client);
+        var withMetadata = await CreatePageAsync(client, blockTypeId, "read-with-metadata", Source);
+        var without = await CreatePageAsync(client, blockTypeId, "read-without-metadata", metadata: null);
+        await using var scope = fixture.Services.CreateAsyncScope();
+        var reader = scope.ServiceProvider.GetRequiredService<ICmsPageReader>();
+
+        var page = await reader.GetPageAsync(withMetadata, Ct);
+        var pages = await reader.GetPagesAsync([withMetadata, without], Ct);
+        var listed = await reader.ListPagesAsync(publishedOnly: false, Ct);
+
+        JsonSerializer.Serialize(page!.Metadata).Should().BeJsonEqual(Source);
+        JsonSerializer.Serialize(pages[withMetadata].Metadata).Should().BeJsonEqual(Source);
+        pages[without].Metadata.Should().BeEmpty();
+        JsonSerializer.Serialize(listed.Single(listedPage => listedPage.Id == withMetadata).Metadata).Should().BeJsonEqual(Source);
+        listed.Single(listedPage => listedPage.Id == without).Metadata.Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData("[1, 2]")]
     [InlineData("\"legacy-cms\"")]

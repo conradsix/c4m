@@ -8,7 +8,7 @@ using ConradSix.C4M.Endpoints.Base;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class CreateBlockType(CmsEngineDbContext ctx, ILogger<CreateBlockType> logger)
     : CreateCmsTypeDescriptorBase<BlockTypeEntity, GetBlockType>(ctx, logger)
 {

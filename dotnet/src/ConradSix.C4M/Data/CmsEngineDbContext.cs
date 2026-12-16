@@ -29,6 +29,8 @@ internal sealed class CmsEngineDbContext(DbContextOptions<CmsEngineDbContext> op
 
     public DbSet<PageBlockReferenceEntity> PageBlockReferences { get; set; } = null!;
 
+    public DbSet<PagePublicationEntity> PagePublications { get; set; } = null!;
+
     public DbSet<MenuEntity> Menus { get; set; } = null!;
 
     public DbSet<MenuItemEntity> MenuItems { get; set; } = null!;
@@ -137,6 +139,28 @@ internal sealed class CmsEngineDbContext(DbContextOptions<CmsEngineDbContext> op
                     j.HasKey(pvb => new { pvb.PageVersionId, pvb.PageBlockId });
                     j.HasIndex(pvb => new { pvb.PageVersionId, pvb.SortOrder }).IsUnique();
                 });
+
+        modelBuilder.Entity<PagePublicationEntity>(e =>
+        {
+            // Stored as 'published' or 'unpublished', as a page's kind is.
+            e.Property(publication => publication.Kind)
+                .HasConversion(
+                    kind => kind == PagePublicationKind.Unpublished ? "unpublished" : "published",
+                    kind => kind == "unpublished" ? PagePublicationKind.Unpublished : PagePublicationKind.Published);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_page_publications_kind", "kind IN ('published', 'unpublished')");
+                t.HasCheckConstraint("ck_page_publications_version", "(kind = 'published') = (page_version_id IS NOT NULL)");
+            });
+            e.HasOne<PageEntity>()
+                .WithMany()
+                .HasForeignKey(publication => publication.PageId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<PageVersionEntity>()
+                .WithMany()
+                .HasForeignKey(publication => publication.PageVersionId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<PageBlockReferenceEntity>(e =>
         {

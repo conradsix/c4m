@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetPagePathAvailability(CmsEngineDbContext ctx, CmsPathPolicy pathPolicy, ILogger<GetPagePathAvailability> logger)
     : Endpoint<GetPagePathAvailabilityRequest, GetPagePathAvailabilityResponse>
 {

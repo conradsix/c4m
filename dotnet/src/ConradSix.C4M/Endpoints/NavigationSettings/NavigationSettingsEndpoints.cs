@@ -11,7 +11,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetNavigationSettings(CmsEngineDbContext ctx)
     : EndpointWithoutRequest<NavigationSettingsResponse>
 {
@@ -43,7 +43,7 @@ internal class GetNavigationSettings(CmsEngineDbContext ctx)
     }
 }
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class UpdateNavigationSettings(CmsEngineDbContext ctx, ICmsChangeHandler changeHandler)
     : Endpoint<UpdateNavigationSettingsRequest, NavigationSettingsResponse>
 {

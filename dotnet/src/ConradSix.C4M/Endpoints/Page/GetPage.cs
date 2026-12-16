@@ -13,7 +13,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetPage(IPageQueryService pageQueryService, ILogger<GetPage> logger)
     : Endpoint<GetPageRequest, GetPageResponse>
 {

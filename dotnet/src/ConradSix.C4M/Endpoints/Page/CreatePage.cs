@@ -16,7 +16,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class CreatePage(IPageService pages, ILogger<CreatePage> logger)
     : Endpoint<CreatePageRequest, CreatePageResponse>
 {

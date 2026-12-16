@@ -775,7 +775,7 @@
           "Pages"
         ],
         "summary": "Gets page version history by page ID.",
-        "description": "Retrieves the complete version history for a specific page, including high-level change summaries.",
+        "description": "Retrieves the complete version history for a specific page, including high-level change summaries, who saved each version, and every publication and unpublication with who made it. Changes made before the engine recorded authors, or through a host that gives none, have no author.",
         "operationId": "GetPageHistory",
         "parameters": [
           {
@@ -930,6 +930,71 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListPublishedPagesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/{id}/preview": {
+      "post": {
+        "tags": [
+          "Pages"
+        ],
+        "summary": "Shows an unsaved version of a page as delivery would, without saving it.",
+        "description": "Checks the blocks and SEO as saving them would, then returns the page as /pages/by-path would deliver it with this version Current, with its images, files and linked pages resolved. Nothing is saved, so the version and its blocks have empty ids. A block's type is the one its blockTypeId names, or else the registered type its data's __typename and __version name.",
+        "operationId": "PreviewPage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "PreviewPageRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewPageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "The page as delivery would show it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Saving the version would be refused, or the page is a folder.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The page doesn't exist or is archived.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2755,7 +2820,8 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "versions"
+          "versions",
+          "publications"
         ],
         "properties": {
           "versions": {
@@ -2771,6 +2837,12 @@
                 "$ref": "#/components/schemas/PageHistoryMetadata"
               }
             ]
+          },
+          "publications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageHistoryPublication"
+            }
           }
         }
       },
@@ -2797,6 +2869,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "createdBy": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CmsActor"
+              }
+            ]
           }
         }
       },
@@ -2821,6 +2901,22 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "CmsActor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -2868,6 +2964,48 @@
             "nullable": true
           }
         }
+      },
+      "PageHistoryPublication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "createdAt"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PagePublicationKind"
+          },
+          "pageVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CmsActor"
+              }
+            ]
+          }
+        }
+      },
+      "PagePublicationKind": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Published",
+          "Unpublished"
+        ],
+        "enum": [
+          0,
+          1
+        ]
       },
       "GetPageHistoryRequest": {
         "type": "object",
@@ -3165,6 +3303,52 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PreviewPageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blocks"
+        ],
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "nullable": false,
+            "items": {
+              "$ref": "#/components/schemas/PreviewPageBlock"
+            }
+          },
+          "seo": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PageSeoRequest"
+              }
+            ]
+          }
+        }
+      },
+      "PreviewPageBlock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blockData"
+        ],
+        "properties": {
+          "blockData": {
+            "type": "string"
+          },
+          "blockTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "instanceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         }
       },

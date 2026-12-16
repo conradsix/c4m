@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class ListBlockTypes(CmsEngineDbContext ctx, IOptions<C4MOptions> options)
     : Endpoint<ListBlockTypesRequest, ListBlockTypesResponse>
 {

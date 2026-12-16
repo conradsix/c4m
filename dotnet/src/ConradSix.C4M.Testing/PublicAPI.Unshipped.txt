@@ -1,5 +1,11 @@
 #nullable enable
 ConradSix.C4M.Testing.C4MTestData.AddFolderAsync(string! slug, System.Guid? parentId = null, System.DateTimeOffset? archivedAt = null, System.Guid? id = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<ConradSix.C4M.Testing.C4MTestPage!>!
+ConradSix.C4M.Testing.FakeActorAccessor
+ConradSix.C4M.Testing.FakeActorAccessor.Actor.get -> ConradSix.C4M.CmsActor?
+ConradSix.C4M.Testing.FakeActorAccessor.Actor.set -> void
+ConradSix.C4M.Testing.FakeActorAccessor.Clear() -> void
+ConradSix.C4M.Testing.FakeActorAccessor.FakeActorAccessor() -> void
 ConradSix.C4M.Testing.FakeAssetResolver.Add(ConradSix.C4M.CmsAsset! asset) -> void
 ConradSix.C4M.Testing.FakeAssetResolver.AddAsset(string! contentType = "application/pdf", string! fileName = "document.pdf") -> ConradSix.C4M.CmsAsset!
 ConradSix.C4M.Testing.FakeAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
+static ConradSix.C4M.Testing.C4MTestingBuilderExtensions.UseFakeActorAccessor(this ConradSix.C4M.C4MBuilder! builder) -> ConradSix.C4M.C4MBuilder!

@@ -10,7 +10,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class UpdateCurrentPageVersion(IPageVersionServices pageVersionServices, CmsEngineDbContext ctx, ICmsChangeHandler changeHandler)
     : Endpoint<PagePublicationRequest, UpdateCurrentPageVersionResponse>
 {

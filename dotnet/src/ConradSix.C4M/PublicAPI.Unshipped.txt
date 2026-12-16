@@ -1,4 +1,15 @@
 #nullable enable
+ConradSix.C4M.C4MBuilder.UseActorAccessor<T>() -> ConradSix.C4M.C4MBuilder!
+ConradSix.C4M.C4MBuilder.UseClaimsActor(string! idClaimType, string? nameClaimType = null) -> ConradSix.C4M.C4MBuilder!
+ConradSix.C4M.ClaimsCmsActorAccessor
+ConradSix.C4M.ClaimsCmsActorAccessor.Actor.get -> ConradSix.C4M.CmsActor?
+ConradSix.C4M.ClaimsCmsActorAccessor.ClaimsCmsActorAccessor(Microsoft.AspNetCore.Http.IHttpContextAccessor! http, string! idClaimType, string? nameClaimType) -> void
+ConradSix.C4M.CmsActor
+ConradSix.C4M.CmsActor.<Clone>$() -> ConradSix.C4M.CmsActor!
+ConradSix.C4M.CmsActor.CmsActor(string! id, string? name = null) -> void
+ConradSix.C4M.CmsActor.Equals(ConradSix.C4M.CmsActor? other) -> bool
+ConradSix.C4M.CmsActor.Id.get -> string!
+ConradSix.C4M.CmsActor.Name.get -> string?
 ConradSix.C4M.CmsAsset
 ConradSix.C4M.CmsAsset.<Clone>$() -> ConradSix.C4M.CmsAsset!
 ConradSix.C4M.CmsAsset.AltText.get -> string?
@@ -24,6 +35,11 @@ ConradSix.C4M.CmsAsset.Url.get -> string!
 ConradSix.C4M.CmsAsset.Url.init -> void
 ConradSix.C4M.CmsAsset.Width.get -> int?
 ConradSix.C4M.CmsAsset.Width.init -> void
+ConradSix.C4M.CmsEndpointAccess
+ConradSix.C4M.CmsEndpointAccess.Read = 0 -> ConradSix.C4M.CmsEndpointAccess
+ConradSix.C4M.CmsEndpointAccess.Write = 1 -> ConradSix.C4M.CmsEndpointAccess
+ConradSix.C4M.CmsEndpointAttribute.Access.get -> ConradSix.C4M.CmsEndpointAccess
+ConradSix.C4M.CmsEndpointAttribute.CmsEndpointAttribute(ConradSix.C4M.CmsEndpointKind kind, ConradSix.C4M.CmsEndpointAccess access) -> void
 ConradSix.C4M.Endpoints.Page.ConvertToPageRequest
 ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.ConvertToPageRequest!
 ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.Blocks.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.CreatePageBlock!>!
@@ -52,6 +68,10 @@ ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Slug.get -> string!
 ConradSix.C4M.Endpoints.Page.CreateFolderRequest.Slug.init -> void
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Endpoints.Page.CreatePageRequest.Metadata.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageHistoryResponse.Publications.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.PageHistoryPublication!>!
+ConradSix.C4M.Endpoints.Page.GetPageHistoryResponse.Publications.init -> void
+ConradSix.C4M.Endpoints.Page.GetPageHistoryResponseItem.CreatedBy.get -> ConradSix.C4M.CmsActor?
+ConradSix.C4M.Endpoints.Page.GetPageHistoryResponseItem.CreatedBy.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>?
 ConradSix.C4M.Endpoints.Page.GetPageResponse.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.GetPageResponseBlock.Assets.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset!>!
@@ -95,6 +115,39 @@ ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Version.get -> uint
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Version.init -> void
 ConradSix.C4M.Endpoints.Page.PageBreadcrumbItem.Kind.get -> ConradSix.C4M.PageKind
 ConradSix.C4M.Endpoints.Page.PageBreadcrumbItem.Kind.init -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.<Clone>$() -> ConradSix.C4M.Endpoints.Page.PageHistoryPublication!
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Actor.get -> ConradSix.C4M.CmsActor?
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Actor.init -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.CreatedAt.get -> System.DateTimeOffset
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.CreatedAt.init -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Deconstruct(out ConradSix.C4M.PagePublicationKind Kind, out System.Guid? PageVersionId, out System.DateTimeOffset CreatedAt, out ConradSix.C4M.CmsActor? Actor) -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Equals(ConradSix.C4M.Endpoints.Page.PageHistoryPublication? other) -> bool
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Kind.get -> ConradSix.C4M.PagePublicationKind
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Kind.init -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.PageHistoryPublication(ConradSix.C4M.PagePublicationKind Kind, System.Guid? PageVersionId, System.DateTimeOffset CreatedAt, ConradSix.C4M.CmsActor? Actor) -> void
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.PageVersionId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.PageHistoryPublication.PageVersionId.init -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.<Clone>$() -> ConradSix.C4M.Endpoints.Page.PreviewPageBlock!
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.BlockData.get -> string!
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.BlockData.init -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.BlockTypeId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.BlockTypeId.init -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.Deconstruct(out string! BlockData, out System.Guid? BlockTypeId, out System.Guid? InstanceId) -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.Equals(ConradSix.C4M.Endpoints.Page.PreviewPageBlock? other) -> bool
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.InstanceId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.InstanceId.init -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageBlock.PreviewPageBlock(string! BlockData, System.Guid? BlockTypeId = null, System.Guid? InstanceId = null) -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.PreviewPageRequest!
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Blocks.get -> System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.PreviewPageBlock!>!
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Blocks.init -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Deconstruct(out System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.PreviewPageBlock!>! Blocks, out ConradSix.C4M.Endpoints.Page.PageSeoRequest? Seo) -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Equals(ConradSix.C4M.Endpoints.Page.PreviewPageRequest? other) -> bool
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.PreviewPageRequest(System.Collections.Generic.IReadOnlyList<ConradSix.C4M.Endpoints.Page.PreviewPageBlock!>! Blocks, ConradSix.C4M.Endpoints.Page.PageSeoRequest? Seo = null) -> void
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Seo.get -> ConradSix.C4M.Endpoints.Page.PageSeoRequest?
+ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Seo.init -> void
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.<Clone>$() -> ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest!
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>! Metadata, out uint Version) -> void
@@ -105,10 +158,18 @@ ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.UpdatePageMetadataRequest
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.get -> uint
 ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Version.init -> void
 ConradSix.C4M.IAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
+ConradSix.C4M.ICmsActorAccessor
+ConradSix.C4M.ICmsActorAccessor.Actor.get -> ConradSix.C4M.CmsActor?
 ConradSix.C4M.NullAssetResolver.ResolveAssetsAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! ids, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<System.Guid, ConradSix.C4M.CmsAsset!>!>!
+ConradSix.C4M.NullCmsActorAccessor
+ConradSix.C4M.NullCmsActorAccessor.Actor.get -> ConradSix.C4M.CmsActor?
+ConradSix.C4M.NullCmsActorAccessor.NullCmsActorAccessor() -> void
 ConradSix.C4M.PageKind
 ConradSix.C4M.PageKind.Folder = 1 -> ConradSix.C4M.PageKind
 ConradSix.C4M.PageKind.Page = 0 -> ConradSix.C4M.PageKind
+ConradSix.C4M.PagePublicationKind
+ConradSix.C4M.PagePublicationKind.Published = 0 -> ConradSix.C4M.PagePublicationKind
+ConradSix.C4M.PagePublicationKind.Unpublished = 1 -> ConradSix.C4M.PagePublicationKind
 ConradSix.C4M.Services.CmsPage.Kind.get -> ConradSix.C4M.PageKind
 ConradSix.C4M.Services.CmsPage.Kind.init -> void
 ConradSix.C4M.Services.ConvertToFolderConflict
@@ -213,7 +274,11 @@ ConradSix.C4M.Services.PageConversion.Version.get -> uint
 ConradSix.C4M.Services.PageConversion.Version.init -> void
 abstract ConradSix.C4M.Services.ConvertToFolderResult.<Clone>$() -> ConradSix.C4M.Services.ConvertToFolderResult!
 abstract ConradSix.C4M.Services.ConvertToPageResult.<Clone>$() -> ConradSix.C4M.Services.ConvertToPageResult!
+const ConradSix.C4M.CmsActor.MaxLength = 200 -> int
 const ConradSix.C4M.CmsReferenceKinds.Asset = "asset-ref" -> string!
+override ConradSix.C4M.CmsActor.Equals(object? obj) -> bool
+override ConradSix.C4M.CmsActor.GetHashCode() -> int
+override ConradSix.C4M.CmsActor.ToString() -> string!
 override ConradSix.C4M.CmsAsset.Equals(object? obj) -> bool
 override ConradSix.C4M.CmsAsset.GetHashCode() -> int
 override ConradSix.C4M.CmsAsset.ToString() -> string!
@@ -226,6 +291,15 @@ override ConradSix.C4M.Endpoints.Page.CreateFolderRequest.ToString() -> string!
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.Equals(object? obj) -> bool
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.GetHashCode() -> int
 override ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.PageHistoryPublication.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.PageHistoryPublication.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.PageHistoryPublication.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.PreviewPageBlock.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.PreviewPageBlock.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.PreviewPageBlock.ToString() -> string!
+override ConradSix.C4M.Endpoints.Page.PreviewPageRequest.Equals(object? obj) -> bool
+override ConradSix.C4M.Endpoints.Page.PreviewPageRequest.GetHashCode() -> int
+override ConradSix.C4M.Endpoints.Page.PreviewPageRequest.ToString() -> string!
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.Equals(object? obj) -> bool
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.GetHashCode() -> int
 override ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.ToString() -> string!
@@ -296,14 +370,23 @@ override sealed ConradSix.C4M.Services.ConvertedToFolder.Equals(ConradSix.C4M.Se
 override sealed ConradSix.C4M.Services.ConvertedToPage.Equals(ConradSix.C4M.Services.ConvertToPageResult? other) -> bool
 override sealed ConradSix.C4M.Services.FolderCreated.Equals(ConradSix.C4M.Services.CreatePageResult? other) -> bool
 override sealed ConradSix.C4M.Services.Model.PageVersionPageIsFolder.Equals(ConradSix.C4M.Services.Model.PageVersionWriteResult? other) -> bool
+static ConradSix.C4M.CmsActor.operator !=(ConradSix.C4M.CmsActor? left, ConradSix.C4M.CmsActor? right) -> bool
+static ConradSix.C4M.CmsActor.operator ==(ConradSix.C4M.CmsActor? left, ConradSix.C4M.CmsActor? right) -> bool
 static ConradSix.C4M.CmsAsset.operator !=(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
 static ConradSix.C4M.CmsAsset.operator ==(ConradSix.C4M.CmsAsset? left, ConradSix.C4M.CmsAsset? right) -> bool
+static ConradSix.C4M.CmsEndpointDefinitionExtensions.ConfigureCmsEndpoint(this FastEndpoints.EndpointDefinition! endpoint, System.Action<FastEndpoints.EndpointDefinition!>! editorRead, System.Action<FastEndpoints.EndpointDefinition!>! editorWrite, System.Action<FastEndpoints.EndpointDefinition!>! delivery) -> bool
 static ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.operator !=(ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? left, ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.ConvertToPageRequest.operator ==(ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? left, ConradSix.C4M.Endpoints.Page.ConvertToPageRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.CreateFolderRequest.operator !=(ConradSix.C4M.Endpoints.Page.CreateFolderRequest? left, ConradSix.C4M.Endpoints.Page.CreateFolderRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.CreateFolderRequest.operator ==(ConradSix.C4M.Endpoints.Page.CreateFolderRequest? left, ConradSix.C4M.Endpoints.Page.CreateFolderRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator !=(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
 static ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset.operator ==(ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? left, ConradSix.C4M.Endpoints.Page.GetPageResponseBlockAsset? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PageHistoryPublication.operator !=(ConradSix.C4M.Endpoints.Page.PageHistoryPublication? left, ConradSix.C4M.Endpoints.Page.PageHistoryPublication? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PageHistoryPublication.operator ==(ConradSix.C4M.Endpoints.Page.PageHistoryPublication? left, ConradSix.C4M.Endpoints.Page.PageHistoryPublication? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PreviewPageBlock.operator !=(ConradSix.C4M.Endpoints.Page.PreviewPageBlock? left, ConradSix.C4M.Endpoints.Page.PreviewPageBlock? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PreviewPageBlock.operator ==(ConradSix.C4M.Endpoints.Page.PreviewPageBlock? left, ConradSix.C4M.Endpoints.Page.PreviewPageBlock? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PreviewPageRequest.operator !=(ConradSix.C4M.Endpoints.Page.PreviewPageRequest? left, ConradSix.C4M.Endpoints.Page.PreviewPageRequest? right) -> bool
+static ConradSix.C4M.Endpoints.Page.PreviewPageRequest.operator ==(ConradSix.C4M.Endpoints.Page.PreviewPageRequest? left, ConradSix.C4M.Endpoints.Page.PreviewPageRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator !=(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
 static ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest.operator ==(ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? left, ConradSix.C4M.Endpoints.Page.UpdatePageMetadataRequest? right) -> bool
 static ConradSix.C4M.Services.ConvertToFolderConflict.operator !=(ConradSix.C4M.Services.ConvertToFolderConflict? left, ConradSix.C4M.Services.ConvertToFolderConflict? right) -> bool

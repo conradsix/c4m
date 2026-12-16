@@ -9,7 +9,7 @@ using FastEndpoints;
 
 using Microsoft.AspNetCore.Http;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetPageHistory(IPageQueryService pageQueryService)
     : Endpoint<GetPageHistoryRequest, GetPageHistoryResponse>
 {
@@ -20,7 +20,7 @@ internal class GetPageHistory(IPageQueryService pageQueryService)
         this.Summary(s =>
         {
             s.Summary = "Gets page version history by page ID.";
-            s.Description = "Retrieves the complete version history for a specific page, including high-level change summaries.";
+            s.Description = "Retrieves the complete version history for a specific page, including high-level change summaries, who saved each version, and every publication and unpublication with who made it. Changes made before the engine recorded authors, or through a host that gives none, have no author.";
             s.Response<GetPageHistoryResponse>(StatusCodes.Status200OK, "Page history was successfully retrieved.");
             s.Response(StatusCodes.Status404NotFound, "The page was not found.");
         });
@@ -51,7 +51,19 @@ public sealed record GetPageHistoryRequest(bool IncludeArchived = false);
 
 public sealed record GetPageHistoryResponse(
     IReadOnlyList<GetPageHistoryResponseItem> Versions,
-    PageHistoryMetadata? Page = null);
+    PageHistoryMetadata? Page = null)
+{
+    // Every change to what the page delivers, newest first: each version that went live and each time it was taken
+    // offline. Pages published before the engine recorded publications have none from then.
+    public IReadOnlyList<PageHistoryPublication> Publications { get; init; } = [];
+}
+
+// A version went live, or the page was taken offline, and who did it.
+public sealed record PageHistoryPublication(
+    PagePublicationKind Kind,
+    Guid? PageVersionId,
+    DateTimeOffset CreatedAt,
+    CmsActor? Actor);
 
 public sealed record PageHistoryMetadata(
     Guid PageId,
@@ -67,4 +79,8 @@ public sealed record GetPageHistoryResponseItem(
     Guid PageVersionId,
     bool IsCurrent,
     PageVersionChangeSummary ChangeSummary,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    // Who saved the version, if the host said.
+    public CmsActor? CreatedBy { get; init; }
+}

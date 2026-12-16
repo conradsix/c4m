@@ -8,7 +8,7 @@ using FastEndpoints;
 
 using Microsoft.AspNetCore.Http;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetPageByVersion(IPageQueryService pageQueryService)
     : Endpoint<GetPageByVersionRequest, GetPageResponse>
 {

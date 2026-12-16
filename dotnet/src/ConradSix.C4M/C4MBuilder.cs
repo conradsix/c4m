@@ -2,6 +2,7 @@ namespace ConradSix.C4M;
 
 using ConradSix.C4M.Data;
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -27,6 +28,24 @@ public sealed class C4MBuilder(IServiceCollection services)
         where T : class, ICmsChangeHandler
     {
         this.Services.Replace(ServiceDescriptor.Singleton<ICmsChangeHandler, T>());
+        return this;
+    }
+
+    public C4MBuilder UseActorAccessor<T>()
+        where T : class, ICmsActorAccessor
+    {
+        this.Services.Replace(ServiceDescriptor.Scoped<ICmsActorAccessor, T>());
+        return this;
+    }
+
+    // Records the signed-in user as the author of each change: the claim of idClaimType is their id, and the claim of
+    // nameClaimType, if given, the name history shows.
+    public C4MBuilder UseClaimsActor(string idClaimType, string? nameClaimType = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(idClaimType);
+        this.Services.AddHttpContextAccessor();
+        this.Services.Replace(ServiceDescriptor.Scoped<ICmsActorAccessor>(provider =>
+            new ClaimsCmsActorAccessor(provider.GetRequiredService<IHttpContextAccessor>(), idClaimType, nameClaimType)));
         return this;
     }
 

@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 
 // A folder is a page of another kind. Its slug is part of the paths beneath it and it counts as their published
 // ancestor, but it has no content, SEO or publication state, it's never delivered and nothing may link to it.
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal sealed class CreateFolder(IPageService pages, ILogger<CreateFolder> logger)
     : Endpoint<CreateFolderRequest, CreatePageResponse>
 {

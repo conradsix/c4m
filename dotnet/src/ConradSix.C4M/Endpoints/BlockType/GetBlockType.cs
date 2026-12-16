@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetBlockType(CmsEngineDbContext ctx, IOptions<C4MOptions> options, ILogger<GetBlockType> logger)
     : Endpoint<GetBlockTypeRequest, CmsTypeDescriptor>
 {

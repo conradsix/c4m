@@ -1,6 +1,7 @@
 namespace ConradSix.C4M.Services;
 
 using ConradSix.C4M.Endpoints.Page;
+using ConradSix.C4M.Services.Model;
 
 internal interface IPageQueryService
 {
@@ -11,6 +12,9 @@ internal interface IPageQueryService
     Task<GetPageResponse?> GetPageByVersionIdAsync(Guid pageVersionId, CancellationToken ct, bool includeArchived = false);
 
     Task<GetPageResponse?> GetPageByPathAsync(string path, CancellationToken ct);
+
+    // A version as delivery would show it, whether or not it was saved.
+    Task<GetPageResponse> GetUnsavedPageAsync(PageVersionView version, CancellationToken ct);
 
     Task<string?> GetPagePathByIdAsync(Guid pageId, CancellationToken ct);
 

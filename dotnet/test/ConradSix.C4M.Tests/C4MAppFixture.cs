@@ -17,7 +17,8 @@ using Npgsql;
 using Testcontainers.PostgreSql;
 
 // The engine on its own: a slim web host with only the engine's endpoints, over a database built by the engine's
-// migrations alone, as a new host would have it. Hooks are the Testing package's fakes, or stand-ins for a host's.
+// migrations alone, as a new host would have it. Hooks are the Testing package's fakes, or stand-ins for a host's. Every
+// endpoint allows anonymous requests, as a host that lets anyone read and write does.
 public sealed class C4MAppFixture : IAsyncLifetime
 {
     // Root segments the engine refuses for pages, standing in for a host's own routes.
@@ -35,6 +36,9 @@ public sealed class C4MAppFixture : IAsyncLifetime
     public FakeAssetResolver Assets => this.Services.GetRequiredService<FakeAssetResolver>();
 
     public RecordingChangeHandler Changes => this.Services.GetRequiredService<RecordingChangeHandler>();
+
+    // Who the engine records as making changes. Unset, the host is an anonymous one that records no authors.
+    public FakeActorAccessor Actors => this.Services.GetRequiredService<FakeActorAccessor>();
 
     public C4MTestData Data => this.Services.GetRequiredService<C4MTestData>();
 
@@ -66,6 +70,7 @@ public sealed class C4MAppFixture : IAsyncLifetime
                 .UsePostgres(_ => this.ConnectionString)
                 .UseFakeAssetResolver()
                 .UseRecordingChangeHandler()
+                .UseFakeActorAccessor()
                 .UseLinkedPageImageSelector<FirstImageSelector>()
                 .AddPublicationRule<RefusedTitleRule>()
                 .ConfigureOptions(options =>
@@ -94,6 +99,7 @@ public sealed class C4MAppFixture : IAsyncLifetime
     {
         this.Assets.Clear();
         this.Changes.Clear();
+        this.Actors.Clear();
         await this.Data.ResetAsync();
     }
 

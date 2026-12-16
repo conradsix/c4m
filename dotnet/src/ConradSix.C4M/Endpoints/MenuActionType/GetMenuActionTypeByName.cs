@@ -10,7 +10,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Read)]
 internal class GetMenuActionTypeByName(CmsEngineDbContext ctx)
     : Endpoint<GetMenuActionTypeByNameRequest, CmsTypeDescriptor>
 {

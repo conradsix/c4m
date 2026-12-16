@@ -15,7 +15,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
-[CmsEndpoint(CmsEndpointKind.Editor)]
+[CmsEndpoint(CmsEndpointKind.Editor, CmsEndpointAccess.Write)]
 internal class UpdatePage(IPageVersionServices pageVersionServices, ILogger<UpdatePage> logger)
     : Endpoint<UpdatePageRequest, UpdatePageResponse>
 {

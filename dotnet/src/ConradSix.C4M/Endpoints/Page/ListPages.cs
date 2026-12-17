@@ -195,6 +195,10 @@ public record ListPagesResponseItem(
 
     // The menu set on the page itself, which the pages beneath it inherit unless they set their own.
     public Guid? NavigationMenuId { get; init; }
+
+    // The newest saved version, as GET /pages/{id} gives it: newer than the Current one while a published page has
+    // changes waiting to be published. Null when nothing has been saved, as for a folder that was never a page.
+    public Guid? LatestPageVersionId { get; init; }
 }
 
 #pragma warning disable SA1201 // Elements should appear in the correct order

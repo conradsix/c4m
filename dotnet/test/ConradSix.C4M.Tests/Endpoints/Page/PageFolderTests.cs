@@ -48,6 +48,7 @@ public sealed class PageFolderTests(C4MAppFixture fixture) : IAsyncDisposable
         folder.Path.Should().Be("/guides");
         folder.IsPublished.Should().BeFalse();
         folder.CurrentPageVersionId.Should().BeNull();
+        folder.LatestPageVersionId.Should().BeNull();
         folder.VersionCount.Should().Be(0);
         folder.Version.Should().NotBe(0u);
         folder.NavigationMenuId.Should().BeNull();

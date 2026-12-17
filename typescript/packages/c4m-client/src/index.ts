@@ -451,6 +451,8 @@ export interface ListPagesResponseItem {
   version: number;
   /** @format uuid */
   navigationMenuId?: string | null;
+  /** @format uuid */
+  latestPageVersionId?: string | null;
 }
 
 export type ListPagesRequest = object;

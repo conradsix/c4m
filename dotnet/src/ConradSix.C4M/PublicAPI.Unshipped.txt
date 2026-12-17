@@ -107,6 +107,8 @@ ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.get -> string?
 ConradSix.C4M.Endpoints.Page.ListPagesRequest.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Kind.get -> ConradSix.C4M.PageKind
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Kind.init -> void
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.LatestPageVersionId.get -> System.Guid?
+ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.LatestPageVersionId.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Text.Json.JsonElement>!
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.Metadata.init -> void
 ConradSix.C4M.Endpoints.Page.ListPagesResponseItem.NavigationMenuId.get -> System.Guid?

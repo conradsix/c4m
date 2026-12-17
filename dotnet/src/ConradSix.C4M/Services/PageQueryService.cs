@@ -213,6 +213,11 @@ internal class PageQueryService(
                     .Where(v => v.IsCurrent == true)
                     .Select(v => (Guid?)v.Id)
                     .SingleOrDefault(),
+                LatestVersionId = p.Versions
+                    .OrderByDescending(v => v.CreatedAt)
+                    .ThenByDescending(v => v.Id)
+                    .Select(v => (Guid?)v.Id)
+                    .FirstOrDefault(),
                 VersionCount = p.Versions.Count(),
                 UpdatedAt = p.Versions.Max(v => (DateTimeOffset?)v.CreatedAt) ?? p.CreatedAt,
             })
@@ -235,6 +240,7 @@ internal class PageQueryService(
             Kind = p.Kind,
             Version = p.Version,
             NavigationMenuId = p.NavigationMenuId,
+            LatestPageVersionId = p.LatestVersionId,
         }).ToList();
 
         var nextOffset = request.Offset + request.Limit < total

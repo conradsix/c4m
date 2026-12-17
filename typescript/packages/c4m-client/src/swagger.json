@@ -3175,6 +3175,11 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "latestPageVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         }
       },

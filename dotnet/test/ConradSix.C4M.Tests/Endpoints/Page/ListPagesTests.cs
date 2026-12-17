@@ -66,6 +66,7 @@ public sealed class ListPagesTests(C4MAppFixture fixture) : IAsyncDisposable
         page.PageId.Should().Be(createdPage.Id);
         page.ParentPageId.Should().BeNull();
         page.CurrentPageVersionId.Should().Be(createdPage.PageDetails.PageVersionId);
+        page.LatestPageVersionId.Should().Be(createdPage.PageDetails.PageVersionId);
         page.Slug.Should().Be("test-page");
         page.Path.Should().Be("/test-page");
         page.SeoTitle.Should().Be(createdPage.PageDetails.Seo.Title);
@@ -97,6 +98,31 @@ public sealed class ListPagesTests(C4MAppFixture fixture) : IAsyncDisposable
         var page = result.Pages.Should().ContainSingle().Subject;
         page.CurrentPageVersionId.Should().Be(createdPage.PageDetails.PageVersionId);
         page.SeoTitle.Should().Be("Latest title");
+    }
+
+    [Fact]
+    public async Task ListPages_PublishedPageWithChangesWaiting_ReturnsItsNewestVersion()
+    {
+        var client = fixture.CreateClient();
+        var createdPage = await TestCreatePageRequestBuilder
+            .Create()
+            .WithSlug("changes-waiting")
+            .CreateAsync(client, TestContext.Current.CancellationToken);
+        var saved = await TestUpdatePageRequestBuilder
+            .Create()
+            .WithSlug("changes-waiting")
+            .WithLatestVersion(createdPage.PageDetails.PageVersionId)
+            .WithSeo(new("Changed title", "Page description", null))
+            .UpdateAsync(client, createdPage.Id, TestContext.Current.CancellationToken);
+
+        var result = await TestListPagesRequestBuilder
+            .ForRealtor(Guid.NewGuid())
+            .ExecuteAsync(client, TestContext.Current.CancellationToken);
+
+        var page = result.Pages.Should().ContainSingle().Subject;
+        page.IsPublished.Should().BeTrue();
+        page.CurrentPageVersionId.Should().Be(createdPage.PageDetails.PageVersionId);
+        page.LatestPageVersionId.Should().Be(saved.PageDetails.PageVersionId);
     }
 
     [Theory]

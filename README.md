@@ -119,6 +119,10 @@ await app.RunAsync();
 | Menus             | `/menus`, `/menus/{id}`, `/navigation-settings`                                                                        | editor   |
 | Published content | `/pages/by-path`, `/pages/published`, `/menus/default`, `/menus/footer`, `GET /menus/{id}`                             | delivery |
 
+`GET /pages` gives each page's Current version, `currentPageVersionId`, and its newest saved one,
+`latestPageVersionId`, as `GET /pages/{id}` does. A published page whose two differ has changes waiting to be
+published, so an editor's list can say so without reading each page.
+
 ### Hooks
 
 Everything but the database has a default. Replace or add hooks on the builder:

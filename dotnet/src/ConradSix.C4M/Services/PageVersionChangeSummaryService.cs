@@ -3,7 +3,6 @@ namespace ConradSix.C4M.Services;
 #pragma warning disable SA1204 // Static summary helpers are kept after the service operations.
 
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 using ConradSix.C4M;
 using ConradSix.C4M.Data;
@@ -12,7 +11,7 @@ using ConradSix.C4M.Services.Model;
 
 using Microsoft.EntityFrameworkCore;
 
-internal sealed partial class PageVersionChangeSummaryService(CmsEngineDbContext ctx, IBlockChangeDescriber describer)
+internal sealed class PageVersionChangeSummaryService(CmsEngineDbContext ctx, IBlockChangeDescriber describer)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -289,7 +288,7 @@ internal sealed partial class PageVersionChangeSummaryService(CmsEngineDbContext
         {
             using var document = JsonDocument.Parse(block.BlockData);
             var label = describer.Label(block.TypeName, document.RootElement);
-            return Truncate(NormalizeText(label ?? string.Empty), 80);
+            return Truncate(LabelText.FromMarkdown(label ?? string.Empty), 80);
         }
         catch (JsonException)
         {
@@ -300,18 +299,9 @@ internal sealed partial class PageVersionChangeSummaryService(CmsEngineDbContext
     private static string TypeKey(PageVersionSummaryBlock block) =>
         $"{block.TypeName}:{block.TypeVersion}";
 
-    private static string NormalizeText(string value) =>
-        WhitespaceRegex().Replace(MarkdownRegex().Replace(value, " "), " ").Trim();
-
     private static string Truncate(string value, int maximumLength) => value.Length <= maximumLength
         ? value
         : $"{value[..(maximumLength - 1)].TrimEnd()}…";
-
-    [GeneratedRegex(@"[#*_>`~\[\](){}]+", RegexOptions.CultureInvariant)]
-    private static partial Regex MarkdownRegex();
-
-    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant)]
-    private static partial Regex WhitespaceRegex();
 
     private sealed record BlockPair(
         PageVersionSummaryBlock Previous,

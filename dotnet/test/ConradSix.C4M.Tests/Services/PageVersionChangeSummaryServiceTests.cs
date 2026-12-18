@@ -1,5 +1,6 @@
 namespace ConradSix.C4M.Tests.Services;
 
+using System.Diagnostics;
 using System.Text.Json;
 
 using AwesomeAssertions;
@@ -24,6 +25,57 @@ public sealed class PageVersionChangeSummaryServiceTests
         summary.Headline.Should().Be("Initial page version");
         summary.Changes.Should().Contain("Added Hero “Reunion Resort Homes”");
         summary.Changes.Should().Contain("Added FAQ “Where is Reunion Resort?”");
+    }
+
+    [Theory]
+    [InlineData("Pool heating (on request)")]
+    [InlineData("C# and F# {beta} [draft] snake_case: 5 * 3 > 2 ~ 4")]
+    [InlineData("Villas <£1000 & R&D_2 #1")]
+    public void Summarize_PlainLabel_ShouldKeepItsPunctuation(string title)
+    {
+        var current = Snapshot(Block(Guid.NewGuid(), "hero", 1, 1, JsonSerializer.Serialize(new { title })));
+
+        var summary = PageVersionChangeSummaryService.Summarize(null, current, Describer);
+
+        summary.Changes.Should().Equal($"Added Hero “{title}”");
+    }
+
+    [Theory]
+    [InlineData(
+        "## Our *story*\n\nWe began in **1999** (in [Orlando](https://example.com/orlando_(fl))).",
+        "Our story We began in 1999 (in Orlando).")]
+    [InlineData("> A __bold__, _quiet_ and ~~**old**~~ quote", "A bold, quiet and old quote")]
+    [InlineData(
+        "- First (1)\r\n* Second\r\n+ Third\r\n\r\n* * *\r\n\r\n### ***Both*** at once ###",
+        "First (1) Second Third Both at once")]
+    [InlineData(
+        "[![Pool at dusk](/pool.jpg \"Pool\")](/pool) Run `npm install` at <https://example.com>",
+        "Pool at dusk Run npm install at https://example.com")]
+    [InlineData("One<br>two <span class=\"note\">three</span> &amp; <b>four</b>: done", "One two three & four: done")]
+    [InlineData(
+        "\\# Not a heading, \\*not emphasis\\* and \\[not a link\\](x)",
+        "# Not a heading, *not emphasis* and [not a link](x)")]
+    public void Summarize_MarkdownLabel_ShouldDropOnlyItsSyntax(string markdown, string expected)
+    {
+        var current = Snapshot(Block(Guid.NewGuid(), "content", 2, 1, JsonSerializer.Serialize(new { markdown })));
+
+        var summary = PageVersionChangeSummaryService.Summarize(null, current, Describer);
+
+        summary.Changes.Should().Equal($"Added Content “{expected}”");
+    }
+
+    [Fact]
+    public void Summarize_LongMarkdownLabel_ShouldReadOnlyItsStart()
+    {
+        // Unclosed emphasis makes each delimiter look to the end of its line, so reading all of this would take minutes.
+        var markdown = string.Concat(Enumerable.Repeat("**a *", 40_000));
+        var current = Snapshot(Block(Guid.NewGuid(), "content", 2, 1, JsonSerializer.Serialize(new { markdown })));
+        var watch = Stopwatch.StartNew();
+
+        var summary = PageVersionChangeSummaryService.Summarize(null, current, Describer);
+
+        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5));
+        summary.Changes.Should().ContainSingle().Which.Should().EndWith("…”");
     }
 
     [Fact]
